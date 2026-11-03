@@ -76,18 +76,19 @@ public final class AuthRepository {
                 if (!EMAIL_PATTERN.matcher(normalizedEmail).matches()) {
                     return Result.failure(AuthError.INVALID_EMAIL);
                 }
-                User existingAdmin = userDao.findAdmin();
-                if (existingAdmin != null) {
-                    return Result.success(existingAdmin);
+                User existingAccount = userDao.findByEmail(normalizedEmail);
+                if (existingAccount != null && ROLE_ADMIN.equals(existingAccount.role)) {
+                    return Result.success(existingAccount);
                 }
-                if (userDao.findByEmail(normalizedEmail) != null) {
+                if (existingAccount != null) {
                     return Result.failure(AuthError.EMAIL_EXISTS);
                 }
                 PasswordHasher.PasswordData passwordData = passwordHasher.hash(passwordCopy);
                 User admin = new User(0, normalizedEmail, normalizedName,
                         passwordData.hash, passwordData.salt, passwordData.iterations,
                         ROLE_ADMIN, false, System.currentTimeMillis());
-                long id = userDao.insertAdminIfAbsent(admin);
+                long id = userDao.seedDefaultAdmin(admin);
+                if (id < 0) return Result.failure(AuthError.EMAIL_EXISTS);
                 return Result.success(userDao.findById(id));
             } catch (SQLiteConstraintException duplicate) {
                 return Result.failure(AuthError.EMAIL_EXISTS);

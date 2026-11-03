@@ -18,7 +18,7 @@ Read all `specs/00-project-overview.md` through `specs/08-acceptance-tests.md` b
 
 ## Invariants
 1. ONE APK, ONE Android device, ONE persistent SQLite database shared by Admin and User accounts. Logout clears session ONLY, never database records.
-2. Public registration always creates USER. ADMIN account is provisioned locally for demo via secure one-time setup; require password change. No permanent hardcoded production credential.
+2. Public registration always creates USER. Exactly one demo ADMIN is seeded idempotently from ignored development-only local configuration; no Admin creation UI and no permanent hardcoded production credential.
 3. Only authenticated ADMIN can import, create/edit, hide/publish or delete catalog books and manage categories. Re-check role in business layer, not just UI.
 4. USER sees published books only. Favorites, personal library and reading progress must be scoped by authenticated `user_id` in every query and mutation.
 5. Gutendex is a source for admin import, NOT a directly browsable user catalog. `gutendex_id` unique. Import creates unpublished draft; Admin explicitly publishes.

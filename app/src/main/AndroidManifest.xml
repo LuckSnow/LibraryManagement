@@ -11,6 +11,10 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.LibraryManagement">
+        <activity android:name=".ui.admin.BookEditorActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.admin.AdminCategoriesActivity" android:exported="false" />
+        <activity android:name=".ui.admin.AdminBooksActivity" android:exported="false" />
         <activity android:name=".ui.user.UserHomeActivity" android:exported="false" />
         <activity android:name=".ui.admin.AdminHomeActivity" android:exported="false" />
         <activity android:name=".ui.auth.ChangePasswordActivity" android:exported="false"

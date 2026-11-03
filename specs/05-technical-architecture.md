@@ -36,7 +36,7 @@ Base URL `https://gutendex.com/`. Retrofit endpoint `GET /books?search={query}&p
 - Execute DAO and network operations in background ExecutorService; post results to main thread. Do not use `allowMainThreadQueries`.
 - Use `SharedPreferences` for userId/session and theme only. On app launch validate saved userId exists; never persist plaintext passwords.
 - PasswordHasher uses PBKDF2WithHmacSHA256, per-user secure salt, stored iterations and constant-time comparison.
-- The debug build reads the demo Admin password from an ignored local property and exposes it only through generated build configuration for startup seeding. Release configuration must not contain the demo password. Seeding runs on the database executor, is transactional/idempotent, and never replaces or duplicates an existing Admin.
+- The debug build reads the demo Admin password from an ignored local property and exposes it only through generated build configuration for startup seeding. Release configuration must not contain the demo password. Seeding runs on the database executor and is transactional/idempotent. It never duplicates an Admin; a legacy Phase 2 Admin may be updated in place to the default demo identity while preserving the same database row and all unrelated data.
 - SQLite foreign keys enabled, `Cursor` closed, selection args bound, transactions for multi-table changes.
 - Avoid logging credentials, tokens, ebook body, sensitive user data. Set backup policy consciously for local credentials.
 - No cloud synchronization; one installation means one local shared catalog.

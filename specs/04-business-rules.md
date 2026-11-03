@@ -2,7 +2,7 @@
 
 ## Roles and lifecycle
 - BR-01: Login uses one screen and authenticates against SQLite; role is read from trusted database record.
-- BR-02: Public signup creates USER only. On startup, an idempotent development seed creates the single demo ADMIN with email `admin@booknest.local` only when no Admin exists. Its password comes from ignored local development configuration and is hashed with the normal salted password architecture before persistence; no UI can create an Admin.
+- BR-02: Public signup creates USER only. On startup, an idempotent development seed creates the single demo ADMIN with email `admin@booknest.local` when no Admin exists, or migrates the legacy Phase 2 Admin row in place when necessary. Its password comes from ignored local development configuration and is hashed with the normal salted password architecture before persistence; no UI can create an Admin.
 - BR-03: Session logout removes login state only. It must NOT delete `booknest.db`, imported books, categories, favorites, library or progress.
 - BR-04: Every protected repository/service operation validates active user and role. UI hiding is not authorization.
 

@@ -32,15 +32,44 @@ public final class CategoryDao {
                 "categories", "id = ?", new String[]{String.valueOf(id)}) == 1;
     }
 
+    public Category findById(long id) {
+        try (Cursor cursor = databaseHelper.getReadableDatabase().query(
+                "categories", null, "id = ?", new String[]{String.valueOf(id)},
+                null, null, null, "1")) {
+            return cursor.moveToFirst() ? fromCursor(cursor) : null;
+        }
+    }
+
+    public Category findByName(String name) {
+        try (Cursor cursor = databaseHelper.getReadableDatabase().query(
+                "categories", null, "name = ?", new String[]{name},
+                null, null, null, "1")) {
+            return cursor.moveToFirst() ? fromCursor(cursor) : null;
+        }
+    }
+
+    public int countAll() {
+        try (Cursor cursor = databaseHelper.getReadableDatabase().rawQuery(
+                "SELECT COUNT(*) FROM categories", null)) {
+            cursor.moveToFirst();
+            return cursor.getInt(0);
+        }
+    }
+
+    public boolean isReferenced(long id) {
+        try (Cursor cursor = databaseHelper.getReadableDatabase().rawQuery(
+                "SELECT 1 FROM book_categories WHERE category_id = ? LIMIT 1",
+                new String[]{String.valueOf(id)})) {
+            return cursor.moveToFirst();
+        }
+    }
+
     public List<Category> listAll() {
         List<Category> result = new ArrayList<>();
         try (Cursor cursor = databaseHelper.getReadableDatabase().query(
                 "categories", null, null, null, null, null, "name COLLATE NOCASE")) {
             while (cursor.moveToNext()) {
-                result.add(new Category(
-                        cursor.getLong(cursor.getColumnIndexOrThrow("id")),
-                        cursor.getString(cursor.getColumnIndexOrThrow("name")),
-                        cursor.getString(cursor.getColumnIndexOrThrow("description"))));
+                result.add(fromCursor(cursor));
             }
         }
         return result;
@@ -51,5 +80,12 @@ public final class CategoryDao {
         values.put("name", category.name);
         values.put("description", category.description);
         return values;
+    }
+
+    private static Category fromCursor(Cursor cursor) {
+        return new Category(
+                cursor.getLong(cursor.getColumnIndexOrThrow("id")),
+                cursor.getString(cursor.getColumnIndexOrThrow("name")),
+                cursor.getString(cursor.getColumnIndexOrThrow("description")));
     }
 }

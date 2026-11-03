@@ -18,15 +18,32 @@ public final class UserDao {
         return insertUser(databaseHelper.getWritableDatabase(), user);
     }
 
-    public long insertAdminIfAbsent(User user) {
+    public long seedDefaultAdmin(User user) {
         if (!"ADMIN".equals(user.role)) {
             throw new IllegalArgumentException("Seed account must have the ADMIN role");
         }
         SQLiteDatabase db = databaseHelper.getWritableDatabase();
         db.beginTransaction();
         try {
+            User accountAtSeedEmail = findByEmail(db, user.email);
+            if (accountAtSeedEmail != null) {
+                db.setTransactionSuccessful();
+                return "ADMIN".equals(accountAtSeedEmail.role) ? accountAtSeedEmail.id : -1L;
+            }
             User existingAdmin = findFirstByRole(db, "ADMIN");
             if (existingAdmin != null) {
+                ContentValues values = new ContentValues();
+                values.put("email", user.email);
+                values.put("full_name", user.fullName);
+                values.put("password_hash", user.passwordHash);
+                values.put("password_salt", user.passwordSalt);
+                values.put("password_iterations", user.passwordIterations);
+                values.put("must_change_password", 0);
+                int updated = db.update("users", values, "id = ?",
+                        new String[]{String.valueOf(existingAdmin.id)});
+                if (updated != 1) {
+                    throw new IllegalStateException("Unable to migrate the existing Admin account");
+                }
                 db.setTransactionSuccessful();
                 return existingAdmin.id;
             }
@@ -97,6 +114,13 @@ public final class UserDao {
     private static User findFirstByRole(SQLiteDatabase db, String role) {
         try (Cursor cursor = db.query("users", null, "role = ?", new String[]{role},
                 null, null, "id ASC", "1")) {
+            return cursor.moveToFirst() ? DaoMappers.user(cursor) : null;
+        }
+    }
+
+    private static User findByEmail(SQLiteDatabase db, String email) {
+        try (Cursor cursor = db.query("users", null, "email = ?", new String[]{email},
+                null, null, null, "1")) {
             return cursor.moveToFirst() ? DaoMappers.user(cursor) : null;
         }
     }

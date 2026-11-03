@@ -3,7 +3,7 @@
 ## Authentication
 - FR-AUTH-01: Shared email/password login screen for Admin and User. Route based on role fetched from SQLite, never a role selector trusted from client input.
 - FR-AUTH-02: User registration requires full name, unique valid email, password and confirmation. Public registration always assigns USER.
-- FR-AUTH-03: Seed exactly one local demo Admin with email `admin@booknest.local` when no Admin exists. The seed is idempotent, has no public UI, and reads its password from development-only local configuration that is excluded from version control. Never hardcode or commit the plaintext password, store plaintext in SQLite, or ship the demo secret as a production credential.
+- FR-AUTH-03: Seed exactly one local demo Admin with email `admin@booknest.local` when no Admin exists. The seed is idempotent, has no public UI, and reads its password from development-only local configuration that is excluded from version control. A legacy Phase 2 Admin row may be migrated in place to the default demo identity without deleting its row or any other data. Never hardcode or commit the plaintext password, store plaintext in SQLite, or ship the demo secret as a production credential.
 - FR-AUTH-04: Session stores only userId and optional minimal login flags; verify the user still exists on launch. Logout clears session, does not delete SQLite.
 - FR-AUTH-05: Display Vietnamese validation and error messages; never log credentials.
 

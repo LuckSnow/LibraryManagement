@@ -7,6 +7,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
+import android.content.ContentValues;
 import android.database.Cursor;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -136,6 +137,37 @@ public class AuthRepositoryTest {
                 repository.login(BookNestApplication.DEMO_ADMIN_EMAIL,
                         BuildConfig.DEMO_ADMIN_PASSWORD.toCharArray(), callback));
         assertTrue(login.isSuccess());
+    }
+
+    @Test
+    public void seedMigratesLegacyAdminInPlaceWithoutDeletingUserOrBook() throws Exception {
+        Result<User, AuthRepository.AuthError> legacy = await(callback ->
+                repository.seedDefaultAdmin("Quản trị cũ", "legacy-admin@example.com",
+                        "LegacySeed123".toCharArray(), callback));
+        assertTrue(legacy.isSuccess());
+        User reader = register("Người đọc", "preserved@example.com", "Reader123").value;
+        assertNotNull(reader);
+
+        ContentValues book = new ContentValues();
+        book.put("title", "Persistent book");
+        book.put("author", "Author");
+        book.put("created_at", 1L);
+        book.put("updated_at", 1L);
+        databaseHelper.getWritableDatabase().insertOrThrow("books", null, book);
+
+        Result<User, AuthRepository.AuthError> migrated = await(callback ->
+                repository.seedDefaultAdmin("Quản trị viên",
+                        BookNestApplication.DEMO_ADMIN_EMAIL,
+                        BuildConfig.DEMO_ADMIN_PASSWORD.toCharArray(), callback));
+        assertTrue(migrated.isSuccess());
+        assertEquals(legacy.value.id, migrated.value.id);
+        assertEquals(BookNestApplication.DEMO_ADMIN_EMAIL, migrated.value.email);
+        assertNotNull(userDao.findById(reader.id));
+        try (Cursor cursor = databaseHelper.getReadableDatabase().rawQuery(
+                "SELECT COUNT(*) FROM books", null)) {
+            assertTrue(cursor.moveToFirst());
+            assertEquals(1, cursor.getInt(0));
+        }
     }
 
     @Test

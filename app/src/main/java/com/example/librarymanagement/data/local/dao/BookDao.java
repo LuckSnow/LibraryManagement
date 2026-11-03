@@ -8,6 +8,7 @@ import com.example.librarymanagement.data.local.DatabaseHelper;
 import com.example.librarymanagement.data.local.model.Book;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public final class BookDao {
@@ -21,6 +22,29 @@ public final class BookDao {
         ContentValues values = valuesFor(book);
         values.put("is_published", 0);
         return databaseHelper.getWritableDatabase().insertOrThrow("books", null, values);
+    }
+
+    public long saveWithCategories(Book book, List<Long> categoryIds) {
+        SQLiteDatabase db = databaseHelper.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            long bookId;
+            if (book.id == 0L) {
+                ContentValues values = valuesFor(book);
+                values.put("is_published", book.published ? 1 : 0);
+                bookId = db.insertOrThrow("books", null, values);
+            } else {
+                int updated = db.update("books", valuesFor(book), "id = ?",
+                        new String[]{String.valueOf(book.id)});
+                if (updated != 1) return -1L;
+                bookId = book.id;
+            }
+            replaceCategories(db, bookId, categoryIds);
+            db.setTransactionSuccessful();
+            return bookId;
+        } finally {
+            db.endTransaction();
+        }
     }
 
     public boolean updateBook(Book book) {
@@ -48,6 +72,33 @@ public final class BookDao {
 
     public List<Book> listPublishedBooks() {
         return query("is_published = 1", null, "updated_at DESC");
+    }
+
+    public boolean hasDuplicateManualBook(String title, String author, long excludedId) {
+        String sql = "SELECT 1 FROM books WHERE gutendex_id IS NULL " +
+                "AND title = ? COLLATE NOCASE AND author = ? COLLATE NOCASE AND id <> ? LIMIT 1";
+        try (Cursor cursor = databaseHelper.getReadableDatabase().rawQuery(
+                sql, new String[]{title, author, String.valueOf(excludedId)})) {
+            return cursor.moveToFirst();
+        }
+    }
+
+    public int countAll() {
+        return count("SELECT COUNT(*) FROM books", null);
+    }
+
+    public int countPublished() {
+        return count("SELECT COUNT(*) FROM books WHERE is_published = 1", null);
+    }
+
+    public int countDrafts() {
+        return count("SELECT COUNT(*) FROM books WHERE is_published = 0", null);
+    }
+
+    public int countUserReferences(long bookId) {
+        return count("SELECT (SELECT COUNT(*) FROM favorites WHERE book_id = ?) + " +
+                        "(SELECT COUNT(*) FROM user_library WHERE book_id = ?)",
+                new String[]{String.valueOf(bookId), String.valueOf(bookId)});
     }
 
     public List<Book> searchPublishedBooks(String query) {
@@ -93,6 +144,24 @@ public final class BookDao {
             }
         }
         return result;
+    }
+
+    private int count(String sql, String[] args) {
+        try (Cursor cursor = databaseHelper.getReadableDatabase().rawQuery(sql, args)) {
+            cursor.moveToFirst();
+            return cursor.getInt(0);
+        }
+    }
+
+    private static void replaceCategories(SQLiteDatabase db, long bookId,
+                                          List<Long> categoryIds) {
+        db.delete("book_categories", "book_id = ?", new String[]{String.valueOf(bookId)});
+        for (Long categoryId : categoryIds == null ? Collections.<Long>emptyList() : categoryIds) {
+            ContentValues values = new ContentValues();
+            values.put("book_id", bookId);
+            values.put("category_id", categoryId);
+            db.insertOrThrow("book_categories", null, values);
+        }
     }
 
     private static ContentValues valuesFor(Book book) {

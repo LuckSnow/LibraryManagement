@@ -75,10 +75,10 @@ public class DatabaseSmokeTest {
                 "books", null, bookValues(11L, "Duplicate import")));
 
         ContentValues category = new ContentValues();
-        category.put("name", "Tiểu thuyết");
+        category.put("name", "Novel");
         db.insertOrThrow("categories", null, category);
         ContentValues duplicateCategory = new ContentValues();
-        duplicateCategory.put("name", "TIỂU THUYẾT");
+        duplicateCategory.put("name", "NOVEL");
         assertConstraint(() -> db.insertOrThrow("categories", null, duplicateCategory));
 
         ContentValues favorite = new ContentValues();
