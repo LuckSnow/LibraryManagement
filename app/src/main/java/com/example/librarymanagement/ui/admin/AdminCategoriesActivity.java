@@ -1,0 +1,122 @@
+package com.example.librarymanagement.ui.admin;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Toast;
+
+import androidx.recyclerview.widget.LinearLayoutManager;
+
+import com.example.librarymanagement.R;
+import com.example.librarymanagement.data.local.model.Category;
+import com.example.librarymanagement.data.local.model.User;
+import com.example.librarymanagement.databinding.ActivityAdminCategoriesBinding;
+import com.example.librarymanagement.databinding.DialogCategoryBinding;
+import com.example.librarymanagement.ui.UiUtils;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+public final class AdminCategoriesActivity extends AdminProtectedActivity
+        implements AdminCategoryAdapter.Listener {
+    private ActivityAdminCategoriesBinding binding;
+    private AdminCategoryAdapter adapter;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        binding = ActivityAdminCategoriesBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+        UiUtils.applySystemBars(this, binding.getRoot());
+        adapter = new AdminCategoryAdapter(this);
+        binding.categoryList.setLayoutManager(new LinearLayoutManager(this));
+        binding.categoryList.setAdapter(adapter);
+        binding.backButton.setOnClickListener(view -> finish());
+        binding.addCategoryButton.setOnClickListener(view -> showEditor(null));
+    }
+
+    @Override
+    protected void onAdminAuthorized(User admin) {
+        loadCategories();
+    }
+
+    private void loadCategories() {
+        setLoading(true);
+        application().bookRepository().listCategories(result -> {
+            if (isFinishing() || isDestroyed()) return;
+            setLoading(false);
+            if (!result.isSuccess()) {
+                showError(result.error);
+                return;
+            }
+            adapter.submit(result.value);
+            binding.emptyState.setVisibility(result.value.isEmpty() ? View.VISIBLE : View.GONE);
+        });
+    }
+
+    private void showEditor(Category category) {
+        DialogCategoryBinding dialogBinding = DialogCategoryBinding.inflate(getLayoutInflater());
+        if (category != null) {
+            dialogBinding.nameInput.setText(category.name);
+            dialogBinding.descriptionInput.setText(category.description);
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(category == null
+                        ? R.string.add_category_title : R.string.edit_category_title)
+                .setView(dialogBinding.getRoot())
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.save, (dialog, which) -> {
+                    long id = category == null ? 0L : category.id;
+                    saveCategory(id, UiUtils.text(dialogBinding.nameInput),
+                            UiUtils.text(dialogBinding.descriptionInput));
+                })
+                .show();
+    }
+
+    private void saveCategory(long id, String name, String description) {
+        setLoading(true);
+        application().bookRepository().saveCategory(id, name, description, result -> {
+            if (isFinishing() || isDestroyed()) return;
+            setLoading(false);
+            if (!result.isSuccess()) showError(result.error);
+            else {
+                Toast.makeText(this, R.string.category_saved, Toast.LENGTH_SHORT).show();
+                loadCategories();
+            }
+        });
+    }
+
+    @Override
+    public void onEdit(Category category) {
+        showEditor(category);
+    }
+
+    @Override
+    public void onDelete(Category category) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.delete_category_title)
+                .setMessage(getString(R.string.delete_category_message, category.name))
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.delete, (dialog, which) -> deleteCategory(category.id))
+                .show();
+    }
+
+    private void deleteCategory(long id) {
+        setLoading(true);
+        application().bookRepository().deleteCategory(id, result -> {
+            if (isFinishing() || isDestroyed()) return;
+            setLoading(false);
+            if (!result.isSuccess()) showError(result.error);
+            else {
+                Toast.makeText(this, R.string.category_deleted, Toast.LENGTH_SHORT).show();
+                loadCategories();
+            }
+        });
+    }
+
+    private void showError(com.example.librarymanagement.data.repository.BookRepository.CatalogError error) {
+        Toast.makeText(this, CatalogErrorMessages.forError(error), Toast.LENGTH_LONG).show();
+    }
+
+    private void setLoading(boolean loading) {
+        binding.progress.setVisibility(loading ? View.VISIBLE : View.GONE);
+        binding.addCategoryButton.setEnabled(!loading);
+    }
+}
