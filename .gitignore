@@ -1,0 +1,33 @@
+
+# Gradle
+.gradle/
+**/build/
+.gradle-work/
+.gradle-cache/
+
+# Android Studio
+.idea/
+*.iml
+local.properties
+.externalNativeBuild/
+.cxx/
+
+# Android build outputs
+*.apk
+*.aab
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local temporary folders
+.android-work/
+.compile-check/
+.compile-check-phase2/
+.compile-check-phase2-final/
+
+# Secrets
+.env
+.env.*
+*.jks
+*.keystore

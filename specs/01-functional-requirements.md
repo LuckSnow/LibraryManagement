@@ -1,0 +1,36 @@
+# 01 — Functional requirements
+
+## Authentication
+- FR-AUTH-01: Shared email/password login screen for Admin and User. Route based on role fetched from SQLite, never a role selector trusted from client input.
+- FR-AUTH-02: User registration requires full name, unique valid email, password and confirmation. Public registration always assigns USER.
+- FR-AUTH-03: Seed exactly one local demo Admin with email `admin@booknest.local` when no Admin exists. The seed is idempotent, has no public UI, and reads its password from development-only local configuration that is excluded from version control. Never hardcode or commit the plaintext password, store plaintext in SQLite, or ship the demo secret as a production credential.
+- FR-AUTH-04: Session stores only userId and optional minimal login flags; verify the user still exists on launch. Logout clears session, does not delete SQLite.
+- FR-AUTH-05: Display Vietnamese validation and error messages; never log credentials.
+
+## Admin
+- FR-ADM-01: Dashboard shows total books, published books, drafts, categories.
+- FR-ADM-02: Search Gutendex by text; show loading, errors, empty state and pagination.
+- FR-ADM-03: Preview returned title, authors, language, cover, formats, Gutendex ID; import as unpublished draft, reject duplicates by gutendex_id.
+- FR-ADM-04: Create/edit local book metadata and category assignments; allow manually created books without gutendex_id.
+- FR-ADM-05: Publish/unpublish. Publishing metadata does not automatically imply reading permission.
+- FR-ADM-06: Verify reading format/URL and record explicit rights review before enabling in-app reading; otherwise metadata-only.
+- FR-ADM-07: Delete with confirmation; prefer unpublish for books referenced by user records.
+- FR-ADM-08: CRUD categories; prevent deletion when referenced, unless safely reassigned.
+
+## User
+- FR-USR-01: Exactly four bottom tabs: Trang chủ, Khám phá, Yêu thích, Cài đặt.
+- FR-USR-02: Home shows welcome, published recent/featured titles and continue-reading items; featured may initially be newest published, no extra table needed.
+- FR-USR-03: Discover searches locally stored published books by title/author, filters by category, sorts, switches grid/list.
+- FR-USR-04: Detail shows cover, title, author, description, categories, language, reading availability and source info.
+- FR-USR-05: Favorites add/remove/list scoped to signed-in user; favorite does not require library membership.
+- FR-USR-06: Personal library add/remove/list with statuses WANT_TO_READ, READING, FINISHED, scoped to user. Removal never deletes the shared catalog book.
+- FR-USR-07: Reader opens only if published + in library + rights approved + supported format and URL. Otherwise show Vietnamese explanation and disable Read.
+- FR-USR-08: Reader supports font size, light/dark theme and progress locator; store progress per user/book. Resume at last saved position where supported.
+- FR-USR-09: Settings shows profile, personal library entry, appearance toggle, logout. No fifth tab.
+
+## Nonfunctional
+- NFR-01: No DB/network operations on main thread; loading/error/empty states.
+- NFR-02: App survives logout, process restart, device restart without losing persisted catalog or favorites.
+- NFR-03: Vietnamese user-facing strings, accessibility labels, no untranslated generic English UI placeholders.
+- NFR-04: Safe SQL binding, unique keys, foreign keys, transactions, password hashing, role checks.
+- NFR-05: Reasonable offline behavior; no false claim that a remote ebook is available offline.

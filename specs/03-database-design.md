@@ -1,0 +1,100 @@
+# 03 — SQLite database design
+
+## Implementation
+Database filename: `booknest.db`; schema v1. `DatabaseHelper extends SQLiteOpenHelper`. Enable foreign keys in `onConfigure` (`db.setForeignKeyConstraintsEnabled(true)`). Use English identifiers, parameterized `selectionArgs` or prepared statements, `ContentValues`, transactions and try-with-resources for `Cursor`. Never execute database calls on UI thread.
+
+## Schema v1
+```sql
+CREATE TABLE users (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+ full_name TEXT NOT NULL,
+ password_hash TEXT NOT NULL,
+ password_salt TEXT NOT NULL,
+ password_iterations INTEGER NOT NULL,
+ role TEXT NOT NULL CHECK(role IN ('ADMIN','USER')),
+ must_change_password INTEGER NOT NULL DEFAULT 0 CHECK(must_change_password IN (0,1)),
+ created_at INTEGER NOT NULL
+);
+CREATE TABLE categories (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ name TEXT NOT NULL UNIQUE COLLATE NOCASE,
+ description TEXT
+);
+CREATE TABLE books (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ gutendex_id INTEGER UNIQUE,
+ title TEXT NOT NULL,
+ author TEXT NOT NULL DEFAULT 'Unknown',
+ description TEXT,
+ cover_url TEXT,
+ language_code TEXT,
+ download_count INTEGER NOT NULL DEFAULT 0,
+ read_format TEXT,
+ read_url TEXT,
+ rights_status TEXT NOT NULL DEFAULT 'UNVERIFIED'
+   CHECK(rights_status IN ('UNVERIFIED','APPROVED','REJECTED')),
+ is_readable INTEGER NOT NULL DEFAULT 0 CHECK(is_readable IN (0,1)),
+ is_published INTEGER NOT NULL DEFAULT 0 CHECK(is_published IN (0,1)),
+ created_at INTEGER NOT NULL,
+ updated_at INTEGER NOT NULL
+);
+CREATE TABLE book_categories (
+ book_id INTEGER NOT NULL,
+ category_id INTEGER NOT NULL,
+ PRIMARY KEY(book_id, category_id),
+ FOREIGN KEY(book_id) REFERENCES books(id) ON DELETE CASCADE,
+ FOREIGN KEY(category_id) REFERENCES categories(id) ON DELETE RESTRICT
+);
+CREATE TABLE favorites (
+ user_id INTEGER NOT NULL,
+ book_id INTEGER NOT NULL,
+ created_at INTEGER NOT NULL,
+ PRIMARY KEY(user_id, book_id),
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
+ FOREIGN KEY(book_id) REFERENCES books(id) ON DELETE CASCADE
+);
+CREATE TABLE user_library (
+ user_id INTEGER NOT NULL,
+ book_id INTEGER NOT NULL,
+ reading_status TEXT NOT NULL DEFAULT 'WANT_TO_READ'
+   CHECK(reading_status IN ('WANT_TO_READ','READING','FINISHED')),
+ added_at INTEGER NOT NULL,
+ updated_at INTEGER NOT NULL,
+ PRIMARY KEY(user_id, book_id),
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
+ FOREIGN KEY(book_id) REFERENCES books(id) ON DELETE CASCADE
+);
+CREATE TABLE reading_progress (
+ user_id INTEGER NOT NULL,
+ book_id INTEGER NOT NULL,
+ locator TEXT NOT NULL DEFAULT '0',
+ progress_percent REAL NOT NULL DEFAULT 0
+   CHECK(progress_percent >= 0 AND progress_percent <= 100),
+ updated_at INTEGER NOT NULL,
+ PRIMARY KEY(user_id, book_id),
+ FOREIGN KEY(user_id, book_id) REFERENCES user_library(user_id, book_id) ON DELETE CASCADE
+);
+CREATE INDEX idx_books_published ON books(is_published, updated_at);
+CREATE INDEX idx_books_title ON books(title);
+CREATE INDEX idx_books_author ON books(author);
+CREATE INDEX idx_book_categories_category ON book_categories(category_id);
+CREATE INDEX idx_favorites_book ON favorites(book_id);
+CREATE INDEX idx_library_book ON user_library(book_id);
+```
+
+## DAO contracts
+- `UserDao`: `insertUser`, `findByEmail`, `findById`, `updatePassword`; public registration must set role USER in trusted logic.
+- `BookDao`: `insertDraft`, `updateBook`, `deleteBook`, `findById`, `findByGutendexId`, `listAdminBooks`, `listPublishedBooks`, `searchPublishedBooks`, `setPublished`.
+- `CategoryDao`: `insert`, `update`, `delete`, `listAll`; `BookCategoryDao.replaceCategories` in transaction.
+- `FavoriteDao`: `add`, `remove`, `exists`, `listForUser` with published-book JOIN.
+- `UserLibraryDao`: `add`, `remove`, `setStatus`, `exists`, `listForUser` with published-book JOIN.
+- `ReadingProgressDao`: `upsert`, `get`, `listContinueReading`; require matching library membership and published book.
+
+## Data integrity and migration
+- Import book + category links atomically; rollback on error.
+- Re-import of same `gutendex_id` must not duplicate; show existing draft.
+- Removing personal-library entry cascades reading_progress but not favorite or catalog book.
+- Deleting catalog book cascades user references; require confirmation and prefer unpublish.
+- `onUpgrade` must migrate data incrementally; never drop tables as a generic upgrade strategy.
+- Password: PBKDF2WithHmacSHA256, cryptographically random per-user salt (>=16 bytes), stored iteration count, constant-time hash comparison; use an Android-compatible implementation and handle unsupported algorithms safely.
