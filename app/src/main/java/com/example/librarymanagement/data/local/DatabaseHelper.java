@@ -7,9 +7,9 @@ import android.database.sqlite.SQLiteOpenHelper;
 
 public final class DatabaseHelper extends SQLiteOpenHelper {
     public static final String DATABASE_NAME = "booknest.db";
-    public static final int DATABASE_VERSION = 1;
+    public static final int DATABASE_VERSION = 2;
 
-    private static final String[] SCHEMA_V1 = {
+    private static final String[] CURRENT_SCHEMA = {
             "CREATE TABLE users (" +
                     "id INTEGER PRIMARY KEY AUTOINCREMENT," +
                     "email TEXT NOT NULL UNIQUE COLLATE NOCASE," +
@@ -28,6 +28,8 @@ public final class DatabaseHelper extends SQLiteOpenHelper {
             "CREATE TABLE books (" +
                     "id INTEGER PRIMARY KEY AUTOINCREMENT," +
                     "gutendex_id INTEGER UNIQUE," +
+                    "open_library_work_id TEXT," +
+                    "first_publish_year INTEGER," +
                     "title TEXT NOT NULL," +
                     "author TEXT NOT NULL DEFAULT 'Unknown'," +
                     "description TEXT," +
@@ -78,6 +80,8 @@ public final class DatabaseHelper extends SQLiteOpenHelper {
             "CREATE INDEX idx_books_published ON books(is_published, updated_at)",
             "CREATE INDEX idx_books_title ON books(title)",
             "CREATE INDEX idx_books_author ON books(author)",
+            "CREATE UNIQUE INDEX idx_books_open_library_work_id " +
+                    "ON books(open_library_work_id)",
             "CREATE INDEX idx_book_categories_category ON book_categories(category_id)",
             "CREATE INDEX idx_favorites_book ON favorites(book_id)",
             "CREATE INDEX idx_library_book ON user_library(book_id)"
@@ -99,17 +103,25 @@ public final class DatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-        for (String statement : SCHEMA_V1) {
+        for (String statement : CURRENT_SCHEMA) {
             db.execSQL(statement);
         }
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // Add ordered, non-destructive migrations here whenever DATABASE_VERSION increases.
-        if (oldVersion < newVersion) {
+        int migratedVersion = oldVersion;
+        if (migratedVersion < 2) {
+            db.execSQL("ALTER TABLE books ADD COLUMN open_library_work_id TEXT");
+            db.execSQL("ALTER TABLE books ADD COLUMN first_publish_year INTEGER");
+            db.execSQL("CREATE UNIQUE INDEX idx_books_open_library_work_id " +
+                    "ON books(open_library_work_id)");
+            migratedVersion = 2;
+        }
+        if (migratedVersion != newVersion) {
             throw new SQLiteException(
-                    "Missing non-destructive migration from " + oldVersion + " to " + newVersion);
+                    "Missing non-destructive migration from " + migratedVersion +
+                            " to " + newVersion);
         }
     }
 

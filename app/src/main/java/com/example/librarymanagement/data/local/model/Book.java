@@ -3,6 +3,8 @@ package com.example.librarymanagement.data.local.model;
 public final class Book {
     public final long id;
     public final Long gutendexId;
+    public final String openLibraryWorkId;
+    public final Integer firstPublishYear;
     public final String title;
     public final String author;
     public final String description;
@@ -17,12 +19,15 @@ public final class Book {
     public final long createdAt;
     public final long updatedAt;
 
-    public Book(long id, Long gutendexId, String title, String author, String description,
+    public Book(long id, Long gutendexId, String openLibraryWorkId,
+                Integer firstPublishYear, String title, String author, String description,
                 String coverUrl, String languageCode, int downloadCount, String readFormat,
                 String readUrl, String rightsStatus, boolean readable, boolean published,
                 long createdAt, long updatedAt) {
         this.id = id;
         this.gutendexId = gutendexId;
+        this.openLibraryWorkId = openLibraryWorkId;
+        this.firstPublishYear = firstPublishYear;
         this.title = title;
         this.author = author;
         this.description = description;

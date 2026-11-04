@@ -13,11 +13,11 @@ Modern, airy ebook-app style inspired by reference screenshots, not a pixel-for-
 - Auth: “Đăng nhập”, “Đăng ký”, “Email”, “Mật khẩu”, “Quên mật khẩu” must NOT be shown as a functional feature unless implemented.
 - User tabs: “Trang chủ”, “Khám phá”, “Yêu thích”, “Cài đặt”.
 - Actions: “Thêm vào thư viện”, “Đã thêm vào thư viện”, “Đọc sách”, “Tiếp tục đọc”, “Bỏ yêu thích”, “Đăng xuất”.
-- Admin: “Quản lý sách”, “Nhập sách từ Gutendex”, “Bản nháp”, “Xuất bản”, “Ẩn sách”, “Quản lý thể loại”.
+- Admin: “Quản lý sách”, “Nhập sách từ Open Library”, “Bản nháp”, “Xuất bản”, “Ẩn sách”, “Quản lý thể loại”.
 - States: “Đang tải...”, “Không tìm thấy sách”, “Không thể kết nối. Vui lòng thử lại.”, “Sách này chưa hỗ trợ đọc trong ứng dụng.”
 
 ## String policy
 - All user-facing text, validation messages, snackbar/dialog copy, accessibility content descriptions must use `@string/...` or `getString(R.string...)`.
-- English identifiers are for code only; do not translate titles/authors/ebook contents from Gutendex.
+- English identifiers are for code only; do not translate titles/authors/ebook contents from Open Library.
 - Provide distinct empty/loading/error/success states, confirmation dialogs for delete/logout as appropriate.
 - Admin interface is separate from User's four-tab navigation; no fifth User tab.

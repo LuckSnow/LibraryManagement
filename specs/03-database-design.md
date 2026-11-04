@@ -1,9 +1,9 @@
 # 03 — SQLite database design
 
 ## Implementation
-Database filename: `booknest.db`; schema v1. `DatabaseHelper extends SQLiteOpenHelper`. Enable foreign keys in `onConfigure` (`db.setForeignKeyConstraintsEnabled(true)`). Use English identifiers, parameterized `selectionArgs` or prepared statements, `ContentValues`, transactions and try-with-resources for `Cursor`. Never execute database calls on UI thread.
+Database filename: `booknest.db`; schema v2. `DatabaseHelper extends SQLiteOpenHelper`. Enable foreign keys in `onConfigure` (`db.setForeignKeyConstraintsEnabled(true)`). Use English identifiers, parameterized `selectionArgs` or prepared statements, `ContentValues`, transactions and try-with-resources for `Cursor`. Never execute database calls on UI thread.
 
-## Schema v1
+## Schema v2
 ```sql
 CREATE TABLE users (
  id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -23,7 +23,9 @@ CREATE TABLE categories (
 );
 CREATE TABLE books (
  id INTEGER PRIMARY KEY AUTOINCREMENT,
- gutendex_id INTEGER UNIQUE,
+ gutendex_id INTEGER UNIQUE, -- legacy Phase 4 source ID, retained for existing data
+ open_library_work_id TEXT,
+ first_publish_year INTEGER,
  title TEXT NOT NULL,
  author TEXT NOT NULL DEFAULT 'Unknown',
  description TEXT,
@@ -78,6 +80,7 @@ CREATE TABLE reading_progress (
 CREATE INDEX idx_books_published ON books(is_published, updated_at);
 CREATE INDEX idx_books_title ON books(title);
 CREATE INDEX idx_books_author ON books(author);
+CREATE UNIQUE INDEX idx_books_open_library_work_id ON books(open_library_work_id);
 CREATE INDEX idx_book_categories_category ON book_categories(category_id);
 CREATE INDEX idx_favorites_book ON favorites(book_id);
 CREATE INDEX idx_library_book ON user_library(book_id);
@@ -85,7 +88,7 @@ CREATE INDEX idx_library_book ON user_library(book_id);
 
 ## DAO contracts
 - `UserDao`: `insertUser`, `findByEmail`, `findById`, `updatePassword`; public registration must set role USER in trusted logic.
-- `BookDao`: `insertDraft`, `updateBook`, `deleteBook`, `findById`, `findByGutendexId`, `listAdminBooks`, `listPublishedBooks`, `searchPublishedBooks`, `setPublished`.
+- `BookDao`: `insertDraft`, `insertOpenLibraryDraft`, `updateBook`, `deleteBook`, `findById`, `findByOpenLibraryWorkId`, legacy `findByGutendexId`, `listAdminBooks`, `listPublishedBooks`, `searchPublishedBooks`, `setPublished`.
 - `CategoryDao`: `insert`, `update`, `delete`, `listAll`; `BookCategoryDao.replaceCategories` in transaction.
 - `FavoriteDao`: `add`, `remove`, `exists`, `listForUser` with published-book JOIN.
 - `UserLibraryDao`: `add`, `remove`, `setStatus`, `exists`, `listForUser` with published-book JOIN.
@@ -93,7 +96,8 @@ CREATE INDEX idx_library_book ON user_library(book_id);
 
 ## Data integrity and migration
 - Import book + category links atomically; rollback on error.
-- Re-import of same `gutendex_id` must not duplicate; show existing draft.
+- Re-import of the same `open_library_work_id` must not duplicate; show a Vietnamese duplicate message.
+- Migration v1 -> v2 adds `open_library_work_id`, `first_publish_year` and its unique index without dropping or rewriting any table. Existing `gutendex_id` values and imported Gutendex books remain untouched.
 - Removing personal-library entry cascades reading_progress but not favorite or catalog book.
 - Deleting catalog book cascades user references; require confirmation and prefer unpublish.
 - `onUpgrade` must migrate data incrementally; never drop tables as a generic upgrade strategy.

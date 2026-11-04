@@ -86,6 +86,8 @@ public final class BookRepository {
             Book book = new Book(
                     normalized.id,
                     existing == null ? null : existing.gutendexId,
+                    existing == null ? null : existing.openLibraryWorkId,
+                    existing == null ? null : existing.firstPublishYear,
                     normalized.title,
                     normalized.author,
                     emptyToNull(normalized.description),

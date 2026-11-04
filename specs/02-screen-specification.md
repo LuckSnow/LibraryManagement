@@ -15,7 +15,7 @@ All visible text below is **Vietnamese**; English names are implementation ident
 |---|---|---|
 | Admin dashboard | AdminDashboardFragment | KPI cards, quick actions |
 | Manage books | AdminBooksFragment | Local drafts/published list, search, edit, hide, delete |
-| Gutendex search | ImportBooksFragment | Query, results, paging, preview/import |
+| Open Library search | ImportBooksFragment | Query, results, paging, Work detail preview/import |
 | Book editor | BookEditorActivity | Metadata, categories, rights review, reading link, publish switch |
 | Categories | AdminCategoriesFragment | Add/edit/delete categories |
 | Admin account | AdminAccountFragment | Account, password change, logout |

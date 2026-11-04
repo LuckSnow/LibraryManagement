@@ -108,6 +108,15 @@
             android:text="@string/manage_categories" />
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/import_books_button"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_12"
+            android:minHeight="@dimen/minimum_touch_target"
+            android:text="@string/import_from_open_library" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/logout_button"
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="match_parent"

@@ -24,6 +24,12 @@ public final class BookDao {
         return databaseHelper.getWritableDatabase().insertOrThrow("books", null, values);
     }
 
+    public long insertOpenLibraryDraft(Book book) {
+        ContentValues values = valuesFor(book);
+        values.put("is_published", 0);
+        return databaseHelper.getWritableDatabase().insertOrThrow("books", null, values);
+    }
+
     public long saveWithCategories(Book book, List<Long> categoryIds) {
         SQLiteDatabase db = databaseHelper.getWritableDatabase();
         db.beginTransaction();
@@ -66,6 +72,10 @@ public final class BookDao {
         return findOne("gutendex_id = ?", new String[]{String.valueOf(gutendexId)});
     }
 
+    public Book findByOpenLibraryWorkId(String workId) {
+        return findOne("open_library_work_id = ?", new String[]{workId});
+    }
+
     public List<Book> listAdminBooks() {
         return query(null, null, "updated_at DESC");
     }
@@ -76,6 +86,7 @@ public final class BookDao {
 
     public boolean hasDuplicateManualBook(String title, String author, long excludedId) {
         String sql = "SELECT 1 FROM books WHERE gutendex_id IS NULL " +
+                "AND open_library_work_id IS NULL " +
                 "AND title = ? COLLATE NOCASE AND author = ? COLLATE NOCASE AND id <> ? LIMIT 1";
         try (Cursor cursor = databaseHelper.getReadableDatabase().rawQuery(
                 sql, new String[]{title, author, String.valueOf(excludedId)})) {
@@ -168,6 +179,9 @@ public final class BookDao {
         ContentValues values = new ContentValues();
         if (book.gutendexId == null) values.putNull("gutendex_id");
         else values.put("gutendex_id", book.gutendexId);
+        values.put("open_library_work_id", book.openLibraryWorkId);
+        if (book.firstPublishYear == null) values.putNull("first_publish_year");
+        else values.put("first_publish_year", book.firstPublishYear);
         values.put("title", book.title);
         values.put("author", book.author);
         values.put("description", book.description);

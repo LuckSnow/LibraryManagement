@@ -25,8 +25,15 @@ final class DaoMappers {
     static Book book(Cursor cursor) {
         int gutendexColumn = cursor.getColumnIndexOrThrow("gutendex_id");
         Long gutendexId = cursor.isNull(gutendexColumn) ? null : cursor.getLong(gutendexColumn);
+        int openLibraryColumn = cursor.getColumnIndexOrThrow("open_library_work_id");
+        String openLibraryWorkId = cursor.isNull(openLibraryColumn)
+                ? null : cursor.getString(openLibraryColumn);
+        int publishYearColumn = cursor.getColumnIndexOrThrow("first_publish_year");
+        Integer firstPublishYear = cursor.isNull(publishYearColumn)
+                ? null : cursor.getInt(publishYearColumn);
         return new Book(
                 cursor.getLong(cursor.getColumnIndexOrThrow("id")), gutendexId,
+                openLibraryWorkId, firstPublishYear,
                 cursor.getString(cursor.getColumnIndexOrThrow("title")),
                 cursor.getString(cursor.getColumnIndexOrThrow("author")),
                 cursor.getString(cursor.getColumnIndexOrThrow("description")),

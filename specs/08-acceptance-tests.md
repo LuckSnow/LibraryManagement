@@ -2,7 +2,7 @@
 
 ## Core same-device scenario (must pass)
 - AT-01: Install app with the local demo password configured; verify exactly one seeded Admin at `admin@booknest.local`, create a User account, restart the app, and verify the Admin was not duplicated and the roles remain distinct.
-- AT-02: Admin imports a Gutendex title. It is a draft and is NOT visible to User.
+- AT-02: Admin imports an Open Library title. It is an unreadable draft and is NOT visible to User.
 - AT-03: Admin publishes title; logs out; User logs in on same phone and sees title in Home/Discover.
 - AT-04: User adds title to Favorites and My Library; logs out; logs in again; both persist.
 - AT-05: Another User on same phone does NOT see first User's favorites, library or progress.
@@ -10,7 +10,7 @@
 - AT-07: Admin unpublishes title; User cannot discover/read it; Admin can still manage it.
 
 ## Reader and API
-- AT-08: Gutendex search handles empty result, slow network, error, pagination and duplicate import.
+- AT-08: Open Library search handles empty result, slow network, error, pagination, Work detail lookup and duplicate Work ID import.
 - AT-09: Book without approved rights/supported format is shown as metadata-only; Read disabled with Vietnamese explanation.
 - AT-10: Eligible book in library can open reader; progress resumes for same user, not another user.
 - AT-11: Offline: imported metadata, favorites and library still visible; remote content without cache is honestly unavailable.

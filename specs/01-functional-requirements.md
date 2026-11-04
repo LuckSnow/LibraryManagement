@@ -9,9 +9,9 @@
 
 ## Admin
 - FR-ADM-01: Dashboard shows total books, published books, drafts, categories.
-- FR-ADM-02: Search Gutendex by text; show loading, errors, empty state and pagination.
-- FR-ADM-03: Preview returned title, authors, language, cover, formats, Gutendex ID; import as unpublished draft, reject duplicates by gutendex_id.
-- FR-ADM-04: Create/edit local book metadata and category assignments; allow manually created books without gutendex_id.
+- FR-ADM-02: Search Open Library by text; show loading, errors, empty state and pagination.
+- FR-ADM-03: Preview returned title, authors, first publication year, language, subjects, cover and Work ID; import as unreadable unpublished draft, reject duplicates by `open_library_work_id`.
+- FR-ADM-04: Create/edit local book metadata and category assignments; allow manually created books without an Open Library Work ID.
 - FR-ADM-05: Publish/unpublish. Publishing metadata does not automatically imply reading permission.
 - FR-ADM-06: Verify reading format/URL and record explicit rights review before enabling in-app reading; otherwise metadata-only.
 - FR-ADM-07: Delete with confirmation; prefer unpublish for books referenced by user records.

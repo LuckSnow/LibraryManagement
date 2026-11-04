@@ -7,11 +7,11 @@
 - BR-04: Every protected repository/service operation validates active user and role. UI hiding is not authorization.
 
 ## Catalog
-- BR-05: Only ADMIN imports Gutendex metadata and edits catalog.
-- BR-06: Import produces `is_published=0` draft. `gutendex_id` must be unique; repeated import is idempotent/rejected with Vietnamese message.
+- BR-05: Only ADMIN imports Open Library metadata and edits catalog.
+- BR-06: Import produces `is_published=0`, `is_readable=0`, `rights_status=UNVERIFIED` draft. `open_library_work_id` must be unique; repeated import is idempotent/rejected with Vietnamese message. Legacy Gutendex records are retained unchanged.
 - BR-07: Publishing is an explicit Admin action. Only published books are returned to USER queries, including joins for favorites and personal library.
 - BR-08: `is_published` and `is_readable` are independent. A published book can be metadata-only.
-- BR-09: `is_readable=1` requires `rights_status=APPROVED`, supported format and validated reading URL. Do not assume all Gutenberg titles are globally public domain; rights vary by jurisdiction and use.
+- BR-09: `is_readable=1` requires `rights_status=APPROVED`, supported format and a validated legal full-text URL. Open Library previews, lending pages, metadata URLs and availability flags are never stored as full-text reading URLs.
 - BR-10: User cannot create, edit, delete, publish or unpublish shared books. Remove-from-library changes only user's membership.
 
 ## Personal data

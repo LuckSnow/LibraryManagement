@@ -23,6 +23,8 @@ public final class AdminHomeActivity extends AdminProtectedActivity {
         UiUtils.applySystemBars(this, binding.getRoot());
         binding.manageBooksButton.setOnClickListener(view ->
                 startActivity(new Intent(this, AdminBooksActivity.class)));
+        binding.importBooksButton.setOnClickListener(view ->
+                startActivity(new Intent(this, OpenLibraryImportActivity.class)));
         binding.manageCategoriesButton.setOnClickListener(view ->
                 startActivity(new Intent(this, AdminCategoriesActivity.class)));
         binding.logoutButton.setOnClickListener(view -> confirmLogout());
@@ -58,6 +60,7 @@ public final class AdminHomeActivity extends AdminProtectedActivity {
     private void setLoading(boolean loading) {
         binding.progress.setVisibility(loading ? View.VISIBLE : View.GONE);
         binding.manageBooksButton.setEnabled(!loading);
+        binding.importBooksButton.setEnabled(!loading);
         binding.manageCategoriesButton.setEnabled(!loading);
     }
 

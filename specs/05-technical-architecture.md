@@ -1,4 +1,4 @@
-# 05 — Technical architecture and Gutendex integration
+# 05 — Technical architecture and Open Library integration
 
 ## Suggested packages (adapt to existing applicationId)
 ```text
@@ -6,25 +6,27 @@ com.example.booknest/
   data/local/DatabaseHelper.java
   data/local/dao/{UserDao,BookDao,CategoryDao,BookCategoryDao,FavoriteDao,UserLibraryDao,ReadingProgressDao}.java
   data/local/model/{User,Book,Category,Favorite,UserLibrary,ReadingProgress}.java
-  data/remote/GutendexApi.java
-  data/remote/dto/{GutendexResponse,GutendexBookDto,GutendexAuthorDto}.java
-  data/repository/{AuthRepository,BookRepository,LibraryRepository}.java
+  data/remote/OpenLibraryApi.java
+  data/remote/dto/{OpenLibrarySearchResponse,OpenLibraryBookDto,OpenLibraryWorkDto}.java
+  data/repository/{AuthRepository,BookRepository,LibraryRepository,OpenLibraryRepository}.java
   domain/{SessionManager,PasswordHasher,AuthorizationGuard,ReaderEligibility}.java
   ui/auth/; ui/admin/; ui/user/; ui/reader/
   util/{AppExecutors,Result}.java
 ```
 
-## Gutendex API
-Base URL `https://gutendex.com/`. Retrofit endpoint `GET /books?search={query}&page={page}`; also support pagination using returned `next` URL only after validating it belongs to the expected HTTPS API host. Parse JSON `count`, `next`, `previous`, `results`. A book typically has `id`, `title`, `authors[]`, `subjects[]`, `languages[]`, `download_count`, `formats{mimeType:url}`. Preserve source metadata; handle missing optional fields.
+## Open Library API
+Base URL `https://openlibrary.org/`. Retrofit endpoints are `GET /search.json?q={query}&page={page}&limit={limit}` and `GET /works/{workId}.json`. Search pages start at 1. Parse `numFound`, `docs`, and common work fields including `key`, `title`, `author_name`, `first_publish_year`, `cover_i`, `language`, and `subject`. Work details may add description, covers and subjects. Preserve source metadata and handle missing optional fields.
+
+Cover URLs are derived only from numeric cover IDs using `https://covers.openlibrary.org/b/id/{coverId}-M.jpg`. Open Library search and Work metadata are not full-text ebook URLs.
 
 ## Import mapping
-- `id` -> `books.gutendex_id`; `title` -> `title`; authors joined -> `author`.
-- First `languages` entry -> `language_code`; `download_count` -> count.
-- `formats['image/jpeg']` if present -> `cover_url`.
-- Prefer supported `text/plain; charset=utf-8` or supported `text/html` only when source and rights have been reviewed; store selected MIME in `read_format` and HTTPS URL in `read_url`. MIME keys can differ in case/parameters; normalize carefully.
-- Gutendex `subjects` may suggest categories; Admin reviews local category mapping, do not automatically create hundreds of categories.
-- Gutendex does not guarantee `description` or reader-ready text. Keep null where absent; do not fabricate summaries.
-- Initial `rights_status=UNVERIFIED`, `is_readable=0`, `is_published=0`.
+- Normalized Work ID from `key` -> `books.open_library_work_id`; `title` -> `title`; `author_name[]` joined -> `author`.
+- `first_publish_year` -> `books.first_publish_year`; first `language` entry -> `language_code`; `cover_i` or first valid Work cover -> `cover_url`.
+- Work description is stored only when returned by the API; do not fabricate summaries.
+- Open Library subjects are preview metadata only; Admin reviews local category mapping, and import does not automatically create categories.
+- Import never maps preview, lending, availability, metadata or Work page URLs to `read_url`.
+- Initial values are `read_format=NULL`, `read_url=NULL`, `rights_status=UNVERIFIED`, `is_readable=0`, `is_published=0`.
+- Keep the legacy `gutendex_id` column and all existing rows during the v1 -> v2 migration.
 
 ## Reader security and functionality
 - MVP reader supports UTF-8 plain text and safe HTML rendering. For HTML, sanitize or restrict active content: disable JavaScript, file access and arbitrary navigation if WebView is used; do not execute untrusted scripts. Prefer text extraction/rendering when feasible.
