@@ -1,22 +1,326 @@
 package com.example.librarymanagement.data.repository;
 
+import android.database.sqlite.SQLiteConstraintException;
+
+import com.example.librarymanagement.data.local.dao.BookCategoryDao;
+import com.example.librarymanagement.data.local.dao.BookDao;
+import com.example.librarymanagement.data.local.dao.CategoryDao;
 import com.example.librarymanagement.data.local.dao.FavoriteDao;
 import com.example.librarymanagement.data.local.dao.ReadingProgressDao;
 import com.example.librarymanagement.data.local.dao.UserLibraryDao;
+import com.example.librarymanagement.data.local.model.Book;
+import com.example.librarymanagement.data.local.model.Category;
+import com.example.librarymanagement.data.local.model.LibraryBook;
+import com.example.librarymanagement.data.local.model.ReadingProgress;
+import com.example.librarymanagement.data.local.model.User;
+import com.example.librarymanagement.domain.AuthorizationGuard;
+import com.example.librarymanagement.domain.ReaderEligibility;
 import com.example.librarymanagement.util.AppExecutors;
+import com.example.librarymanagement.util.Result;
+import com.example.librarymanagement.util.ResultCallback;
 
-/** Phase 1 dependency holder. Session-scoped operations begin in later phases. */
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
 public final class LibraryRepository {
+    public static final String STATUS_WANT_TO_READ = "WANT_TO_READ";
+    public static final String STATUS_READING = "READING";
+    public static final String STATUS_FINISHED = "FINISHED";
+    private final BookDao books;
+    private final CategoryDao categories;
+    private final BookCategoryDao bookCategories;
     private final FavoriteDao favorites;
     private final UserLibraryDao library;
     private final ReadingProgressDao progress;
+    private final AuthorizationGuard authorizationGuard;
     private final AppExecutors executors;
 
-    public LibraryRepository(FavoriteDao favorites, UserLibraryDao library,
-                             ReadingProgressDao progress, AppExecutors executors) {
+    public LibraryRepository(BookDao books, CategoryDao categories,
+                             BookCategoryDao bookCategories, FavoriteDao favorites,
+                             UserLibraryDao library, ReadingProgressDao progress,
+                             AuthorizationGuard authorizationGuard,
+                             AppExecutors executors) {
+        this.books = books;
+        this.categories = categories;
+        this.bookCategories = bookCategories;
         this.favorites = favorites;
         this.library = library;
         this.progress = progress;
+        this.authorizationGuard = authorizationGuard;
         this.executors = executors;
+    }
+
+    public void getHome(ResultCallback<HomeData, LibraryError> callback) {
+        executeUser(user -> {
+            List<LibraryBook> entries = library.listEntriesForUser(user.id);
+            return Result.success(new HomeData(
+                    user, categories.listAll(), books.listRecentlyUpdated(8),
+                    books.listExplore(10), favorites.listBookIdsForUser(user.id),
+                    continueReading(entries)));
+        }, callback);
+    }
+
+    public void discover(String query, Long categoryId,
+                         ResultCallback<BookListData, LibraryError> callback) {
+        String normalized = normalizeQuery(query);
+        executeUser(user -> Result.success(new BookListData(
+                books.searchPublishedBooks(normalized, categoryId),
+                favorites.listBookIdsForUser(user.id), categories.listAll())), callback);
+    }
+
+    public void listFavorites(ResultCallback<BookListData, LibraryError> callback) {
+        executeUser(user -> {
+            List<Book> favoriteBooks = favorites.listForUser(user.id);
+            Set<Long> ids = new LinkedHashSet<>();
+            for (Book book : favoriteBooks) ids.add(book.id);
+            return Result.success(new BookListData(
+                    favoriteBooks, ids, Collections.emptyList()));
+        }, callback);
+    }
+
+    public void getBookDetails(long bookId,
+                               ResultCallback<BookDetailsData, LibraryError> callback) {
+        executeUser(user -> {
+            Book book = books.findPublishedById(bookId);
+            if (book == null) return Result.failure(LibraryError.BOOK_NOT_FOUND);
+            LibraryBook entry = library.findEntry(user.id, bookId);
+            return Result.success(new BookDetailsData(
+                    book, bookCategories.listCategories(bookId),
+                    favorites.exists(user.id, bookId), entry != null,
+                    entry == null ? null : entry.readingStatus,
+                    entry == null ? null : entry.progress, ReaderEligibility.check(book)));
+        }, callback);
+    }
+
+    public void toggleFavorite(long bookId,
+                               ResultCallback<Boolean, LibraryError> callback) {
+        executeUser(user -> {
+            if (books.findPublishedById(bookId) == null) {
+                return Result.failure(LibraryError.BOOK_NOT_FOUND);
+            }
+            if (favorites.exists(user.id, bookId)) {
+                favorites.remove(user.id, bookId);
+                return Result.success(false);
+            }
+            try {
+                favorites.add(user.id, bookId, System.currentTimeMillis());
+            } catch (SQLiteConstraintException duplicate) {
+                if (!favorites.exists(user.id, bookId)) throw duplicate;
+            }
+            return Result.success(true);
+        }, callback);
+    }
+
+    public void toggleLibrary(long bookId,
+                              ResultCallback<Boolean, LibraryError> callback) {
+        executeUser(user -> {
+            if (books.findPublishedById(bookId) == null) {
+                return Result.failure(LibraryError.BOOK_NOT_FOUND);
+            }
+            if (library.exists(user.id, bookId)) {
+                library.remove(user.id, bookId);
+                return Result.success(false);
+            }
+            try {
+                library.add(user.id, bookId, STATUS_WANT_TO_READ,
+                        System.currentTimeMillis());
+            } catch (SQLiteConstraintException duplicate) {
+                if (!library.exists(user.id, bookId)) throw duplicate;
+            }
+            return Result.success(true);
+        }, callback);
+    }
+
+    public void listLibrary(ResultCallback<LibraryData, LibraryError> callback) {
+        executeUser(user -> {
+            List<LibraryBook> entries = library.listEntriesForUser(user.id);
+            return Result.success(new LibraryData(entries, continueReading(entries)));
+        }, callback);
+    }
+
+    public void setReadingStatus(long bookId, String status,
+                                 ResultCallback<String, LibraryError> callback) {
+        executeUser(user -> {
+            if (!isValidStatus(status)) return Result.failure(LibraryError.INVALID_STATUS);
+            if (library.findEntry(user.id, bookId) == null) {
+                return Result.failure(LibraryError.BOOK_NOT_IN_LIBRARY);
+            }
+            return library.setStatus(user.id, bookId, status, System.currentTimeMillis())
+                    ? Result.success(status)
+                    : Result.failure(LibraryError.BOOK_NOT_IN_LIBRARY);
+        }, callback);
+    }
+
+    public void getReaderSession(long bookId,
+                                 ResultCallback<ReaderSessionData, LibraryError> callback) {
+        executeUser(user -> {
+            LibraryBook entry = library.findEntry(user.id, bookId);
+            if (entry == null) return Result.failure(LibraryError.BOOK_NOT_IN_LIBRARY);
+            ReaderEligibility.DenialReason denial = ReaderEligibility.check(entry.book);
+            if (denial != null) return Result.failure(LibraryError.READER_NOT_AVAILABLE);
+            return Result.success(new ReaderSessionData(entry.book, entry.progress));
+        }, callback);
+    }
+
+    public void saveReadingProgress(long bookId, String locator, double percent,
+                                    ResultCallback<ReadingProgress, LibraryError> callback) {
+        executeUser(user -> {
+            if (locator == null || !locator.matches("char:[0-9]+")
+                    || !Double.isFinite(percent) || percent < 0 || percent > 100) {
+                return Result.failure(LibraryError.INVALID_PROGRESS);
+            }
+            LibraryBook entry = library.findEntry(user.id, bookId);
+            if (entry == null) return Result.failure(LibraryError.BOOK_NOT_IN_LIBRARY);
+            if (!ReaderEligibility.isEligible(entry.book)) {
+                return Result.failure(LibraryError.READER_NOT_AVAILABLE);
+            }
+            long now = System.currentTimeMillis();
+            ReadingProgress value = new ReadingProgress(
+                    user.id, bookId, locator, percent, now);
+            progress.upsertAndSetLibraryStatus(value,
+                    percent >= 99.5 ? STATUS_FINISHED : STATUS_READING);
+            return Result.success(value);
+        }, callback);
+    }
+
+    private <T> void executeUser(UserOperation<T> operation,
+                                 ResultCallback<T, LibraryError> callback) {
+        authorizationGuard.requireRole(AuthRepository.ROLE_USER, authorization -> {
+            if (!authorization.isSuccess()) {
+                callback.onResult(Result.failure(LibraryError.UNAUTHORIZED));
+                return;
+            }
+            executors.diskIo().execute(() -> {
+                Result<T, LibraryError> result;
+                try {
+                    result = operation.run(authorization.value);
+                } catch (RuntimeException databaseFailure) {
+                    result = Result.failure(LibraryError.DATABASE_ERROR);
+                }
+                Result<T, LibraryError> delivered = result;
+                executors.mainThread().execute(() -> callback.onResult(delivered));
+            });
+        });
+    }
+
+    private static String normalizeQuery(String query) {
+        return query == null ? "" : query.trim().replaceAll("\\s+", " ");
+    }
+
+    private static List<LibraryBook> continueReading(List<LibraryBook> entries) {
+        List<LibraryBook> result = new ArrayList<>();
+        for (LibraryBook entry : entries) {
+            if (entry.progress != null && entry.progress.progressPercent > 0
+                    && entry.progress.progressPercent < 100
+                    && !STATUS_FINISHED.equals(entry.readingStatus)
+                    && ReaderEligibility.isEligible(entry.book)) {
+                result.add(entry);
+            }
+        }
+        return result;
+    }
+
+    private static boolean isValidStatus(String status) {
+        return STATUS_WANT_TO_READ.equals(status) || STATUS_READING.equals(status)
+                || STATUS_FINISHED.equals(status);
+    }
+
+    private interface UserOperation<T> {
+        Result<T, LibraryError> run(User user);
+    }
+
+    public enum LibraryError {
+        UNAUTHORIZED,
+        BOOK_NOT_FOUND,
+        BOOK_NOT_IN_LIBRARY,
+        READER_NOT_AVAILABLE,
+        INVALID_STATUS,
+        INVALID_PROGRESS,
+        DATABASE_ERROR
+    }
+
+    public static final class HomeData {
+        public final User user;
+        public final List<Category> categories;
+        public final List<Book> recentBooks;
+        public final List<Book> exploreBooks;
+        public final Set<Long> favoriteIds;
+        public final List<LibraryBook> continueReading;
+
+        HomeData(User user, List<Category> categories, List<Book> recentBooks,
+                 List<Book> exploreBooks, Set<Long> favoriteIds,
+                 List<LibraryBook> continueReading) {
+            this.user = user;
+            this.categories = immutableList(categories);
+            this.recentBooks = immutableList(recentBooks);
+            this.exploreBooks = immutableList(exploreBooks);
+            this.favoriteIds = immutableSet(favoriteIds);
+            this.continueReading = immutableList(continueReading);
+        }
+    }
+
+    public static final class BookListData {
+        public final List<Book> books;
+        public final Set<Long> favoriteIds;
+        public final List<Category> categories;
+
+        BookListData(List<Book> books, Set<Long> favoriteIds, List<Category> categories) {
+            this.books = immutableList(books);
+            this.favoriteIds = immutableSet(favoriteIds);
+            this.categories = immutableList(categories);
+        }
+    }
+
+    public static final class BookDetailsData {
+        public final Book book;
+        public final List<Category> categories;
+        public final boolean favorite;
+        public final boolean inLibrary;
+        public final String readingStatus;
+        public final ReadingProgress progress;
+        public final ReaderEligibility.DenialReason readerDenialReason;
+
+        BookDetailsData(Book book, List<Category> categories, boolean favorite,
+                        boolean inLibrary, String readingStatus, ReadingProgress progress,
+                        ReaderEligibility.DenialReason readerDenialReason) {
+            this.book = book;
+            this.categories = immutableList(categories);
+            this.favorite = favorite;
+            this.inLibrary = inLibrary;
+            this.readingStatus = readingStatus;
+            this.progress = progress;
+            this.readerDenialReason = readerDenialReason;
+        }
+    }
+
+    public static final class LibraryData {
+        public final List<LibraryBook> entries;
+        public final List<LibraryBook> continueReading;
+
+        LibraryData(List<LibraryBook> entries, List<LibraryBook> continueReading) {
+            this.entries = immutableList(entries);
+            this.continueReading = immutableList(continueReading);
+        }
+    }
+
+    public static final class ReaderSessionData {
+        public final Book book;
+        public final ReadingProgress progress;
+
+        ReaderSessionData(Book book, ReadingProgress progress) {
+            this.book = book;
+            this.progress = progress;
+        }
+    }
+
+    private static <T> List<T> immutableList(List<T> values) {
+        return Collections.unmodifiableList(new ArrayList<>(values));
+    }
+
+    private static Set<Long> immutableSet(Set<Long> values) {
+        return Collections.unmodifiableSet(new LinkedHashSet<>(values));
     }
 }

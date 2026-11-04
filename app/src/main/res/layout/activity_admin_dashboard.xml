@@ -114,7 +114,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_12"
             android:minHeight="@dimen/minimum_touch_target"
-            android:text="@string/import_from_open_library" />
+            android:text="@string/import_from_gutendex" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/logout_button"

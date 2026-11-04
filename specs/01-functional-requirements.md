@@ -9,13 +9,14 @@
 
 ## Admin
 - FR-ADM-01: Dashboard shows total books, published books, drafts, categories.
-- FR-ADM-02: Search Open Library by text; show loading, errors, empty state and pagination.
-- FR-ADM-03: Preview returned title, authors, first publication year, language, subjects, cover and Work ID; import as unreadable unpublished draft, reject duplicates by `open_library_work_id`.
-- FR-ADM-04: Create/edit local book metadata and category assignments; allow manually created books without an Open Library Work ID.
+- FR-ADM-02: Search Gutendex by text; show loading, timeout, network/HTTP errors, empty state and pagination.
+- FR-ADM-03: Preview Gutenberg ID, title, authors, languages, subjects, cover, downloads and available formats. Import only when a supported HTML/TXT full-text URL exists, applicable rights are confirmed, and `gutendex_id` is not already present.
+- FR-ADM-04: Create/edit local book metadata and category assignments; allow manually created books without a Gutenberg ID. Preserve existing Open Library identifiers and records.
 - FR-ADM-05: Publish/unpublish. Publishing metadata does not automatically imply reading permission.
 - FR-ADM-06: Verify reading format/URL and record explicit rights review before enabling in-app reading; otherwise metadata-only.
 - FR-ADM-07: Delete with confirmation; prefer unpublish for books referenced by user records.
 - FR-ADM-08: CRUD categories; prevent deletion when referenced, unless safely reassigned.
+- FR-ADM-09: Admin may explicitly mark whether a catalog record has an Ebook edition and/or a physical edition. A valid confirmed Gutendex full-text import enables only the Ebook flag; it never infers a physical edition.
 
 ## User
 - FR-USR-01: Exactly four bottom tabs: Trang chủ, Khám phá, Yêu thích, Cài đặt.
@@ -23,6 +24,7 @@
 - FR-USR-03: Discover searches locally stored published books by title/author, filters by category, sorts, switches grid/list.
 - FR-USR-04: Detail shows cover, title, author, description, categories, language, reading availability and source info.
 - FR-USR-05: Favorites add/remove/list scoped to signed-in user; favorite does not require library membership.
+- FR-USR-05A: Book cards and details show Ebook/physical-edition tags only when the corresponding Admin-managed catalog flag is enabled; these tags do not imply reading eligibility.
 - FR-USR-06: Personal library add/remove/list with statuses WANT_TO_READ, READING, FINISHED, scoped to user. Removal never deletes the shared catalog book.
 - FR-USR-07: Reader opens only if published + in library + rights approved + supported format and URL. Otherwise show Vietnamese explanation and disable Read.
 - FR-USR-08: Reader supports font size, light/dark theme and progress locator; store progress per user/book. Resume at last saved position where supported.

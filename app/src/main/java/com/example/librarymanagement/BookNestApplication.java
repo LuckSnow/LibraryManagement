@@ -7,11 +7,17 @@ import com.example.librarymanagement.data.local.dao.UserDao;
 import com.example.librarymanagement.data.local.dao.BookDao;
 import com.example.librarymanagement.data.local.dao.BookCategoryDao;
 import com.example.librarymanagement.data.local.dao.CategoryDao;
+import com.example.librarymanagement.data.local.dao.FavoriteDao;
+import com.example.librarymanagement.data.local.dao.ReadingProgressDao;
+import com.example.librarymanagement.data.local.dao.UserLibraryDao;
 import com.example.librarymanagement.data.local.model.User;
 import com.example.librarymanagement.data.repository.AuthRepository;
 import com.example.librarymanagement.data.repository.BookRepository;
-import com.example.librarymanagement.data.remote.OpenLibraryApi;
-import com.example.librarymanagement.data.repository.OpenLibraryRepository;
+import com.example.librarymanagement.data.remote.GutendexApi;
+import com.example.librarymanagement.data.remote.GutendexHttpInterceptor;
+import com.example.librarymanagement.data.repository.GutendexRepository;
+import com.example.librarymanagement.data.repository.LibraryRepository;
+import com.example.librarymanagement.data.repository.ReaderContentRepository;
 import com.example.librarymanagement.domain.AuthorizationGuard;
 import com.example.librarymanagement.domain.PasswordHasher;
 import com.example.librarymanagement.domain.SessionManager;
@@ -19,7 +25,9 @@ import com.example.librarymanagement.util.AppExecutors;
 import com.example.librarymanagement.util.ResultCallback;
 
 import java.util.Arrays;
+import java.util.concurrent.TimeUnit;
 
+import okhttp3.OkHttpClient;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
@@ -29,7 +37,9 @@ public final class BookNestApplication extends Application {
     private SessionManager sessionManager;
     private AuthorizationGuard authorizationGuard;
     private BookRepository bookRepository;
-    private OpenLibraryRepository openLibraryRepository;
+    private GutendexRepository gutendexRepository;
+    private LibraryRepository libraryRepository;
+    private ReaderContentRepository readerContentRepository;
 
     @Override
     public void onCreate() {
@@ -46,13 +56,28 @@ public final class BookNestApplication extends Application {
                 new BookCategoryDao(databaseHelper),
                 authorizationGuard,
                 executors);
-        OpenLibraryApi openLibraryApi = new Retrofit.Builder()
-                .baseUrl(OpenLibraryRepository.BASE_URL)
+        OkHttpClient gutendexClient = new OkHttpClient.Builder()
+                .connectTimeout(15, TimeUnit.SECONDS)
+                .readTimeout(30, TimeUnit.SECONDS)
+                .callTimeout(45, TimeUnit.SECONDS)
+                .retryOnConnectionFailure(true)
+                .addInterceptor(new GutendexHttpInterceptor(
+                        "BookNest-Android/" + BuildConfig.VERSION_NAME))
+                .build();
+        GutendexApi gutendexApi = new Retrofit.Builder()
+                .baseUrl(GutendexRepository.BASE_URL)
+                .client(gutendexClient)
                 .addConverterFactory(GsonConverterFactory.create())
                 .build()
-                .create(OpenLibraryApi.class);
-        openLibraryRepository = new OpenLibraryRepository(
-                openLibraryApi, new BookDao(databaseHelper), authorizationGuard, executors);
+                .create(GutendexApi.class);
+        gutendexRepository = new GutendexRepository(
+                gutendexApi, new BookDao(databaseHelper), authorizationGuard, executors);
+        libraryRepository = new LibraryRepository(
+                new BookDao(databaseHelper), new CategoryDao(databaseHelper),
+                new BookCategoryDao(databaseHelper), new FavoriteDao(databaseHelper),
+                new UserLibraryDao(databaseHelper), new ReadingProgressDao(databaseHelper),
+                authorizationGuard, executors);
+        readerContentRepository = new ReaderContentRepository(executors);
     }
 
     public AuthRepository authRepository() {
@@ -71,8 +96,16 @@ public final class BookNestApplication extends Application {
         return bookRepository;
     }
 
-    public OpenLibraryRepository openLibraryRepository() {
-        return openLibraryRepository;
+    public GutendexRepository gutendexRepository() {
+        return gutendexRepository;
+    }
+
+    public LibraryRepository libraryRepository() {
+        return libraryRepository;
+    }
+
+    public ReaderContentRepository readerContentRepository() {
+        return readerContentRepository;
     }
 
     public void ensureDemoAdmin(ResultCallback<User, AuthRepository.AuthError> callback) {

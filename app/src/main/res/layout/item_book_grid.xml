@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="@dimen/spacing_4"
+    android:clickable="true"
+    android:focusable="true"
+    app:cardBackgroundColor="@color/surface_card"
+    app:cardCornerRadius="@dimen/corner_radius_medium"
+    app:cardElevation="3dp"
+    app:strokeWidth="0dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical">
+        <FrameLayout android:id="@+id/book_cover_container"
+            android:layout_width="match_parent" android:layout_height="220dp">
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/book_cover" android:layout_width="match_parent"
+                android:layout_height="match_parent" android:contentDescription="@string/book_cover"
+                android:scaleType="centerCrop"
+                app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.BookNest.Cover" />
+            <ImageButton android:id="@+id/favorite_button"
+                android:layout_width="@dimen/minimum_touch_target"
+                android:layout_height="@dimen/minimum_touch_target" android:layout_gravity="top|end"
+                android:layout_margin="@dimen/spacing_6" android:background="@drawable/bg_favorite_button"
+                android:padding="@dimen/spacing_10" android:scaleType="centerInside" />
+        </FrameLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="96dp" android:orientation="vertical" android:padding="@dimen/spacing_10">
+            <TextView android:id="@+id/book_title" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="2"
+                android:textAppearance="@style/TextAppearance.BookNest.BookTitle"
+                android:textColor="@color/text_primary_light" />
+            <TextView android:id="@+id/book_author" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_4"
+                android:ellipsize="end" android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.BookNest.Author"
+                android:textColor="@color/text_secondary_light" />
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/tag_row" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_8"
+                app:chipSpacingHorizontal="@dimen/spacing_4"
+                app:chipSpacingVertical="@dimen/spacing_4" app:singleLine="false">
+                <TextView android:id="@+id/ebook_tag" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:background="@drawable/bg_tag_ebook"
+                    android:text="@string/tag_ebook" android:textColor="@color/primary_strong"
+                    android:textSize="11sp" android:textStyle="bold" />
+                <TextView android:id="@+id/physical_tag" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_tag_physical" android:text="@string/tag_physical"
+                    android:textColor="@color/physical_tag_text" android:textSize="11sp"
+                    android:textStyle="bold" />
+            </com.google.android.material.chip.ChipGroup>
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

@@ -24,7 +24,7 @@ public final class AdminHomeActivity extends AdminProtectedActivity {
         binding.manageBooksButton.setOnClickListener(view ->
                 startActivity(new Intent(this, AdminBooksActivity.class)));
         binding.importBooksButton.setOnClickListener(view ->
-                startActivity(new Intent(this, OpenLibraryImportActivity.class)));
+                startActivity(new Intent(this, GutendexImportActivity.class)));
         binding.manageCategoriesButton.setOnClickListener(view ->
                 startActivity(new Intent(this, AdminCategoriesActivity.class)));
         binding.logoutButton.setOnClickListener(view -> confirmLogout());

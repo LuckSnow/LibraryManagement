@@ -24,7 +24,7 @@ public final class BookDao {
         return databaseHelper.getWritableDatabase().insertOrThrow("books", null, values);
     }
 
-    public long insertOpenLibraryDraft(Book book) {
+    public long insertGutendexDraft(Book book) {
         ContentValues values = valuesFor(book);
         values.put("is_published", 0);
         return databaseHelper.getWritableDatabase().insertOrThrow("books", null, values);
@@ -68,6 +68,10 @@ public final class BookDao {
         return findOne("id = ?", new String[]{String.valueOf(id)});
     }
 
+    public Book findPublishedById(long id) {
+        return findOne("id = ? AND is_published = 1", new String[]{String.valueOf(id)});
+    }
+
     public Book findByGutendexId(long gutendexId) {
         return findOne("gutendex_id = ?", new String[]{String.valueOf(gutendexId)});
     }
@@ -82,6 +86,18 @@ public final class BookDao {
 
     public List<Book> listPublishedBooks() {
         return query("is_published = 1", null, "updated_at DESC");
+    }
+
+    public List<Book> listRecentlyUpdated(int limit) {
+        return rawQuery("SELECT * FROM books WHERE is_published = 1 " +
+                "ORDER BY updated_at DESC LIMIT ?",
+                new String[]{String.valueOf(Math.max(1, limit))});
+    }
+
+    public List<Book> listExplore(int limit) {
+        return rawQuery("SELECT * FROM books WHERE is_published = 1 " +
+                "ORDER BY download_count DESC, title COLLATE NOCASE LIMIT ?",
+                new String[]{String.valueOf(Math.max(1, limit))});
     }
 
     public boolean hasDuplicateManualBook(String title, String author, long excludedId) {
@@ -113,13 +129,28 @@ public final class BookDao {
     }
 
     public List<Book> searchPublishedBooks(String query) {
+        return searchPublishedBooks(query, null);
+    }
+
+    public List<Book> searchPublishedBooks(String query, Long categoryId) {
         String escaped = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
         String pattern = "%" + escaped + "%";
+        if (categoryId == null) {
+            return rawQuery(
+                    "SELECT * FROM books WHERE is_published = 1 " +
+                            "AND (title COLLATE NOCASE LIKE ? ESCAPE '\\' " +
+                            "OR author COLLATE NOCASE LIKE ? ESCAPE '\\') " +
+                            "ORDER BY updated_at DESC",
+                    new String[]{pattern, pattern});
+        }
         return rawQuery(
-                "SELECT * FROM books WHERE is_published = 1 " +
-                        "AND (title LIKE ? ESCAPE '\\' OR author LIKE ? ESCAPE '\\') " +
-                        "ORDER BY updated_at DESC",
-                new String[]{pattern, pattern});
+                "SELECT DISTINCT b.* FROM books b " +
+                        "JOIN book_categories bc ON bc.book_id = b.id " +
+                        "WHERE b.is_published = 1 AND bc.category_id = ? " +
+                        "AND (b.title COLLATE NOCASE LIKE ? ESCAPE '\\' " +
+                        "OR b.author COLLATE NOCASE LIKE ? ESCAPE '\\') " +
+                        "ORDER BY b.updated_at DESC",
+                new String[]{String.valueOf(categoryId), pattern, pattern});
     }
 
     public boolean setPublished(long id, boolean published, long updatedAt) {
@@ -182,6 +213,8 @@ public final class BookDao {
         values.put("open_library_work_id", book.openLibraryWorkId);
         if (book.firstPublishYear == null) values.putNull("first_publish_year");
         else values.put("first_publish_year", book.firstPublishYear);
+        values.put("has_ebook", book.hasEbook ? 1 : 0);
+        values.put("has_physical", book.hasPhysical ? 1 : 0);
         values.put("title", book.title);
         values.put("author", book.author);
         values.put("description", book.description);
@@ -190,6 +223,7 @@ public final class BookDao {
         values.put("download_count", book.downloadCount);
         values.put("read_format", book.readFormat);
         values.put("read_url", book.readUrl);
+        values.put("read_mime_type", book.readMimeType);
         values.put("rights_status", book.rightsStatus);
         values.put("is_readable", book.readable ? 1 : 0);
         values.put("is_published", book.published ? 1 : 0);

@@ -9,6 +9,7 @@ import com.example.librarymanagement.data.local.dao.CategoryDao;
 import com.example.librarymanagement.data.local.model.Book;
 import com.example.librarymanagement.data.local.model.Category;
 import com.example.librarymanagement.domain.AuthorizationGuard;
+import com.example.librarymanagement.domain.ReaderEligibility;
 import com.example.librarymanagement.util.AppExecutors;
 import com.example.librarymanagement.util.Result;
 import com.example.librarymanagement.util.ResultCallback;
@@ -88,16 +89,28 @@ public final class BookRepository {
                     existing == null ? null : existing.gutendexId,
                     existing == null ? null : existing.openLibraryWorkId,
                     existing == null ? null : existing.firstPublishYear,
+                    normalized.hasEbook,
+                    normalized.hasPhysical,
                     normalized.title,
                     normalized.author,
                     emptyToNull(normalized.description),
                     emptyToNull(normalized.coverUrl),
                     emptyToNull(normalized.languageCode),
                     existing == null ? 0 : existing.downloadCount,
-                    existing == null ? null : existing.readFormat,
-                    existing == null ? null : existing.readUrl,
-                    existing == null ? "UNVERIFIED" : existing.rightsStatus,
-                    existing != null && existing.readable,
+                    normalized.readerConfigurationProvided
+                            ? emptyToNull(normalized.readFormat)
+                            : existing == null ? null : existing.readFormat,
+                    normalized.readerConfigurationProvided
+                            ? emptyToNull(normalized.readUrl)
+                            : existing == null ? null : existing.readUrl,
+                    normalized.readerConfigurationProvided
+                            ? mimeTypeForFormat(normalized.readFormat)
+                            : existing == null ? null : existing.readMimeType,
+                    normalized.readerConfigurationProvided
+                            ? normalized.rightsApproved ? "APPROVED" : "UNVERIFIED"
+                            : existing == null ? "UNVERIFIED" : existing.rightsStatus,
+                    normalized.readerConfigurationProvided
+                            ? normalized.readable : existing != null && existing.readable,
                     normalized.published,
                     existing == null ? now : existing.createdAt,
                     now);
@@ -224,8 +237,8 @@ public final class BookRepository {
 
     private static BookInput normalize(BookInput input) {
         if (input == null) return new BookInput(0, "", "", "", "", "", false,
-                Collections.emptyList());
-        return new BookInput(
+                false, false, Collections.emptyList());
+        BookInput normalized = new BookInput(
                 input.id,
                 normalizeSpaces(input.title),
                 normalizeSpaces(input.author),
@@ -234,8 +247,18 @@ public final class BookRepository {
                 input.languageCode == null
                         ? "" : input.languageCode.trim().toLowerCase(Locale.ROOT),
                 input.published,
+                input.hasEbook,
+                input.hasPhysical,
                 input.categoryIds == null
                         ? Collections.emptyList() : new ArrayList<>(input.categoryIds));
+        if (!input.readerConfigurationProvided) return normalized;
+        return new BookInput(normalized.id, normalized.title, normalized.author,
+                normalized.description, normalized.coverUrl, normalized.languageCode,
+                normalized.published, normalized.hasEbook, normalized.hasPhysical,
+                normalized.categoryIds,
+                input.readFormat == null ? "" : input.readFormat.trim().toUpperCase(Locale.ROOT),
+                input.readUrl == null ? "" : input.readUrl.trim(),
+                input.rightsApproved, input.readable);
     }
 
     private static CatalogError validateBook(BookInput input) {
@@ -243,7 +266,8 @@ public final class BookRepository {
                 || input.author.isEmpty() || input.author.length() > MAX_AUTHOR_LENGTH
                 || input.description.length() > MAX_DESCRIPTION_LENGTH
                 || input.languageCode.length() > MAX_LANGUAGE_LENGTH
-                || input.coverUrl.length() > MAX_URL_LENGTH) {
+                || input.coverUrl.length() > MAX_URL_LENGTH
+                || input.readUrl.length() > MAX_URL_LENGTH) {
             return CatalogError.INVALID_BOOK;
         }
         if (!input.coverUrl.isEmpty()) {
@@ -253,6 +277,16 @@ public final class BookRepository {
                     || "http".equalsIgnoreCase(scheme)) || uri.getHost() == null) {
                 return CatalogError.INVALID_COVER_URL;
             }
+        }
+        boolean hasReaderSource = !input.readFormat.isEmpty() || !input.readUrl.isEmpty();
+        if (input.readerConfigurationProvided && hasReaderSource
+                && (!ReaderEligibility.isSupportedFormat(input.readFormat)
+                || !ReaderEligibility.isSafeHttpsUrl(input.readUrl))) {
+            return CatalogError.INVALID_READER_SOURCE;
+        }
+        if (input.readerConfigurationProvided && input.readable
+                && (!input.hasEbook || !input.rightsApproved || !hasReaderSource)) {
+            return CatalogError.INVALID_READER_SOURCE;
         }
         return null;
     }
@@ -265,10 +299,19 @@ public final class BookRepository {
         return value == null || value.isEmpty() ? null : value;
     }
 
+    private static String mimeTypeForFormat(String format) {
+        if (ReaderEligibility.FORMAT_HTML.equals(format)) return "text/html";
+        if (ReaderEligibility.FORMAT_TEXT.equals(format)) {
+            return "text/plain; charset=utf-8";
+        }
+        return null;
+    }
+
     public enum CatalogError {
         UNAUTHORIZED,
         INVALID_BOOK,
         INVALID_COVER_URL,
+        INVALID_READER_SOURCE,
         DUPLICATE_BOOK,
         BOOK_NOT_FOUND,
         BOOK_IN_USE,
@@ -317,10 +360,18 @@ public final class BookRepository {
         public final String coverUrl;
         public final String languageCode;
         public final boolean published;
+        public final boolean hasEbook;
+        public final boolean hasPhysical;
         public final List<Long> categoryIds;
+        public final String readFormat;
+        public final String readUrl;
+        public final boolean rightsApproved;
+        public final boolean readable;
+        public final boolean readerConfigurationProvided;
 
         public BookInput(long id, String title, String author, String description,
                          String coverUrl, String languageCode, boolean published,
+                         boolean hasEbook, boolean hasPhysical,
                          List<Long> categoryIds) {
             this.id = id;
             this.title = title;
@@ -329,7 +380,43 @@ public final class BookRepository {
             this.coverUrl = coverUrl;
             this.languageCode = languageCode;
             this.published = published;
+            this.hasEbook = hasEbook;
+            this.hasPhysical = hasPhysical;
             this.categoryIds = categoryIds;
+            this.readFormat = "";
+            this.readUrl = "";
+            this.rightsApproved = false;
+            this.readable = false;
+            this.readerConfigurationProvided = false;
+        }
+
+        public BookInput(long id, String title, String author, String description,
+                         String coverUrl, String languageCode, boolean published,
+                         boolean hasEbook, boolean hasPhysical,
+                         List<Long> categoryIds, String readFormat, String readUrl,
+                         boolean rightsApproved, boolean readable) {
+            this.id = id;
+            this.title = title;
+            this.author = author;
+            this.description = description;
+            this.coverUrl = coverUrl;
+            this.languageCode = languageCode;
+            this.published = published;
+            this.hasEbook = hasEbook;
+            this.hasPhysical = hasPhysical;
+            this.categoryIds = categoryIds;
+            this.readFormat = readFormat;
+            this.readUrl = readUrl;
+            this.rightsApproved = rightsApproved;
+            this.readable = readable;
+            this.readerConfigurationProvided = true;
+        }
+
+        public BookInput(long id, String title, String author, String description,
+                         String coverUrl, String languageCode, boolean published,
+                         List<Long> categoryIds) {
+            this(id, title, author, description, coverUrl, languageCode, published,
+                    false, false, categoryIds);
         }
     }
 }

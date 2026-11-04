@@ -72,6 +72,12 @@ public final class BookEditorActivity extends AdminProtectedActivity {
             binding.descriptionInput.setText(book.description);
             binding.coverUrlInput.setText(book.coverUrl);
             binding.languageInput.setText(book.languageCode);
+            binding.ebookSwitch.setChecked(book.hasEbook);
+            binding.physicalSwitch.setChecked(book.hasPhysical);
+            binding.readFormatInput.setText(book.readFormat);
+            binding.readUrlInput.setText(book.readUrl);
+            binding.rightsApprovedSwitch.setChecked("APPROVED".equals(book.rightsStatus));
+            binding.readableSwitch.setChecked(book.readable);
             binding.publishedSwitch.setChecked(book.published);
         }
         updateCategorySummary();
@@ -121,7 +127,13 @@ public final class BookEditorActivity extends AdminProtectedActivity {
                 UiUtils.text(binding.coverUrlInput),
                 UiUtils.text(binding.languageInput),
                 binding.publishedSwitch.isChecked(),
-                new ArrayList<>(selectedCategoryIds));
+                binding.ebookSwitch.isChecked(),
+                binding.physicalSwitch.isChecked(),
+                new ArrayList<>(selectedCategoryIds),
+                UiUtils.text(binding.readFormatInput),
+                UiUtils.text(binding.readUrlInput),
+                binding.rightsApprovedSwitch.isChecked(),
+                binding.readableSwitch.isChecked());
         setLoading(true);
         application().bookRepository().saveManualBook(input, result -> {
             if (isFinishing() || isDestroyed()) return;
@@ -142,5 +154,11 @@ public final class BookEditorActivity extends AdminProtectedActivity {
         binding.progress.setVisibility(loading ? View.VISIBLE : View.GONE);
         binding.saveButton.setEnabled(!loading);
         binding.selectCategoriesButton.setEnabled(!loading);
+        binding.ebookSwitch.setEnabled(!loading);
+        binding.physicalSwitch.setEnabled(!loading);
+        binding.readFormatInput.setEnabled(!loading);
+        binding.readUrlInput.setEnabled(!loading);
+        binding.rightsApprovedSwitch.setEnabled(!loading);
+        binding.readableSwitch.setEnabled(!loading);
     }
 }

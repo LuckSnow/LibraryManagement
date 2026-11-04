@@ -7,7 +7,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 
 public final class DatabaseHelper extends SQLiteOpenHelper {
     public static final String DATABASE_NAME = "booknest.db";
-    public static final int DATABASE_VERSION = 2;
+    public static final int DATABASE_VERSION = 4;
 
     private static final String[] CURRENT_SCHEMA = {
             "CREATE TABLE users (" +
@@ -30,6 +30,8 @@ public final class DatabaseHelper extends SQLiteOpenHelper {
                     "gutendex_id INTEGER UNIQUE," +
                     "open_library_work_id TEXT," +
                     "first_publish_year INTEGER," +
+                    "has_ebook INTEGER NOT NULL DEFAULT 0 CHECK(has_ebook IN (0,1))," +
+                    "has_physical INTEGER NOT NULL DEFAULT 0 CHECK(has_physical IN (0,1))," +
                     "title TEXT NOT NULL," +
                     "author TEXT NOT NULL DEFAULT 'Unknown'," +
                     "description TEXT," +
@@ -38,6 +40,7 @@ public final class DatabaseHelper extends SQLiteOpenHelper {
                     "download_count INTEGER NOT NULL DEFAULT 0," +
                     "read_format TEXT," +
                     "read_url TEXT," +
+                    "read_mime_type TEXT," +
                     "rights_status TEXT NOT NULL DEFAULT 'UNVERIFIED' " +
                     "CHECK(rights_status IN ('UNVERIFIED','APPROVED','REJECTED'))," +
                     "is_readable INTEGER NOT NULL DEFAULT 0 CHECK(is_readable IN (0,1))," +
@@ -117,6 +120,17 @@ public final class DatabaseHelper extends SQLiteOpenHelper {
             db.execSQL("CREATE UNIQUE INDEX idx_books_open_library_work_id " +
                     "ON books(open_library_work_id)");
             migratedVersion = 2;
+        }
+        if (migratedVersion < 3) {
+            db.execSQL("ALTER TABLE books ADD COLUMN has_ebook INTEGER NOT NULL " +
+                    "DEFAULT 0 CHECK(has_ebook IN (0,1))");
+            db.execSQL("ALTER TABLE books ADD COLUMN has_physical INTEGER NOT NULL " +
+                    "DEFAULT 0 CHECK(has_physical IN (0,1))");
+            migratedVersion = 3;
+        }
+        if (migratedVersion < 4) {
+            db.execSQL("ALTER TABLE books ADD COLUMN read_mime_type TEXT");
+            migratedVersion = 4;
         }
         if (migratedVersion != newVersion) {
             throw new SQLiteException(

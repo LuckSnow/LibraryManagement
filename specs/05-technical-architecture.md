@@ -1,4 +1,4 @@
-# 05 — Technical architecture and Open Library integration
+# 05 — Technical architecture and Gutendex integration
 
 ## Suggested packages (adapt to existing applicationId)
 ```text
@@ -6,32 +6,31 @@ com.example.booknest/
   data/local/DatabaseHelper.java
   data/local/dao/{UserDao,BookDao,CategoryDao,BookCategoryDao,FavoriteDao,UserLibraryDao,ReadingProgressDao}.java
   data/local/model/{User,Book,Category,Favorite,UserLibrary,ReadingProgress}.java
-  data/remote/OpenLibraryApi.java
-  data/remote/dto/{OpenLibrarySearchResponse,OpenLibraryBookDto,OpenLibraryWorkDto}.java
-  data/repository/{AuthRepository,BookRepository,LibraryRepository,OpenLibraryRepository}.java
+  data/remote/GutendexApi.java
+  data/remote/dto/{GutendexSearchResponse,GutendexBookDto}.java
+  data/repository/{AuthRepository,BookRepository,LibraryRepository,GutendexRepository}.java
   domain/{SessionManager,PasswordHasher,AuthorizationGuard,ReaderEligibility}.java
   ui/auth/; ui/admin/; ui/user/; ui/reader/
   util/{AppExecutors,Result}.java
 ```
 
-## Open Library API
-Base URL `https://openlibrary.org/`. Retrofit endpoints are `GET /search.json?q={query}&page={page}&limit={limit}` and `GET /works/{workId}.json`. Search pages start at 1. Parse `numFound`, `docs`, and common work fields including `key`, `title`, `author_name`, `first_publish_year`, `cover_i`, `language`, and `subject`. Work details may add description, covers and subjects. Preserve source metadata and handle missing optional fields.
+## Gutendex API
+Base URL `https://gutendex.com/`. Retrofit endpoints are `GET /books/?search={query}&page={page}`, `GET /books/?ids={id}` for numeric lookup, and `GET /books/{id}`. Parse `count`, `next`, `previous`, and book fields including `id`, `title`, `authors`, `languages`, `subjects`, `summaries`, `copyright`, `formats`, `media_type` and `download_count`. Preserve source metadata and handle missing optional fields.
 
-Cover URLs are derived only from numeric cover IDs using `https://covers.openlibrary.org/b/id/{coverId}-M.jpg`. Open Library search and Work metadata are not full-text ebook URLs.
+`formats` maps MIME types to Project Gutenberg URLs. Cover uses an `image/*` entry only for display. Reader selection ignores images and ZIP files, chooses supported HTML first and TXT second, and reports EPUB as unsupported until a working EPUB renderer exists.
 
 ## Import mapping
-- Normalized Work ID from `key` -> `books.open_library_work_id`; `title` -> `title`; `author_name[]` joined -> `author`.
-- `first_publish_year` -> `books.first_publish_year`; first `language` entry -> `language_code`; `cover_i` or first valid Work cover -> `cover_url`.
-- Work description is stored only when returned by the API; do not fabricate summaries.
-- Open Library subjects are preview metadata only; Admin reviews local category mapping, and import does not automatically create categories.
-- Import never maps preview, lending, availability, metadata or Work page URLs to `read_url`.
-- Initial values are `read_format=NULL`, `read_url=NULL`, `rights_status=UNVERIFIED`, `is_readable=0`, `is_published=0`.
-- Keep the legacy `gutendex_id` column and all existing rows during the v1 -> v2 migration.
+- `id` -> `books.gutendex_id`; `title` -> `title`; author names joined -> `author`; first language -> `language_code`; `download_count` -> `download_count`.
+- First returned summary is stored only when available; subjects remain preview metadata and are not auto-created as local categories.
+- Selected compatible source -> `read_format`, `read_url`, and exact `read_mime_type`; image format -> `cover_url`.
+- Import requires `copyright=false`, a supported HTTPS HTML/TXT source and explicit Admin rights confirmation. It creates an unpublished readable Ebook draft with `rights_status=APPROVED`; publishing remains a separate Admin action.
+- Preserve `open_library_work_id`, its unique index and every existing Open Library row. Do not match old and new records by title.
 
 ## Reader security and functionality
-- MVP reader supports UTF-8 plain text and safe HTML rendering. For HTML, sanitize or restrict active content: disable JavaScript, file access and arbitrary navigation if WebView is used; do not execute untrusted scripts. Prefer text extraction/rendering when feasible.
-- Validate HTTPS ebook URL and allowed host; do not treat arbitrary imported URL as safe.
-- Save a stable locator (e.g. scroll offset or text position) and percentage where feasible; resume should be tested for each format.
+- MVP reader supports UTF-8 plain text (`TXT`) and safe HTML (`HTML`) only. HTML is converted to styled Android text with images, external links, source colors and source font sizes disabled; WebView is not used. EPUB and PDF are not claimed as supported in this phase.
+- Validate HTTPS ebook URLs, reject local/private/Gutendex/Open Library metadata hosts and preview/borrow/loan paths, revalidate redirects, enforce content type, timeouts and a 3 MiB safety limit.
+- Save a stable `char:{offset}` rendered-text locator and a percentage derived from the real character position. Restore the locator after text-size changes and on the next reader launch.
+- Reader font size and light/dark preference are stored in private SharedPreferences; catalog, membership and progress remain in SQLite.
 - Remote ebooks may need Internet. Optional offline cache is future work, not guaranteed by SQLite.
 
 ## Threading, state and security

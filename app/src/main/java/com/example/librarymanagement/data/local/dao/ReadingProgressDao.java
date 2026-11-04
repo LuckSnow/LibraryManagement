@@ -20,6 +20,14 @@ public final class ReadingProgressDao {
     }
 
     public void upsert(ReadingProgress progress) {
+        upsertInTransaction(progress, null);
+    }
+
+    public void upsertAndSetLibraryStatus(ReadingProgress progress, String status) {
+        upsertInTransaction(progress, status);
+    }
+
+    private void upsertInTransaction(ReadingProgress progress, String libraryStatus) {
         SQLiteDatabase db = databaseHelper.getWritableDatabase();
         String[] ids = ids(progress.userId, progress.bookId);
         db.beginTransaction();
@@ -46,6 +54,17 @@ public final class ReadingProgressDao {
             if (updated == 0) {
                 db.insertOrThrow("reading_progress", null, values);
             }
+            if (libraryStatus != null) {
+                ContentValues libraryValues = new ContentValues();
+                libraryValues.put("reading_status", libraryStatus);
+                libraryValues.put("updated_at", progress.updatedAt);
+                int libraryUpdated = db.update("user_library", libraryValues,
+                        "user_id = ? AND book_id = ?", ids);
+                if (libraryUpdated != 1) {
+                    throw new SQLiteConstraintException(
+                            "Reading progress requires library membership");
+                }
+            }
             db.setTransactionSuccessful();
         } finally {
             db.endTransaction();
@@ -65,7 +84,9 @@ public final class ReadingProgressDao {
         String sql = "SELECT b.* FROM books b " +
                 "JOIN user_library l ON l.book_id = b.id " +
                 "JOIN reading_progress p ON p.user_id = l.user_id AND p.book_id = l.book_id " +
-                "WHERE l.user_id = ? AND b.is_published = 1 AND p.progress_percent < 100 " +
+                "WHERE l.user_id = ? AND b.is_published = 1 " +
+                "AND p.progress_percent > 0 AND p.progress_percent < 100 " +
+                "AND l.reading_status <> 'FINISHED' " +
                 "ORDER BY p.updated_at DESC";
         try (Cursor cursor = databaseHelper.getReadableDatabase().rawQuery(
                 sql, new String[]{String.valueOf(userId)})) {

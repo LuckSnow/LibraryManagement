@@ -11,4 +11,15 @@
     <color name="text_primary_dark">#F5F5F5</color>
     <color name="text_secondary_dark">#BDBDBD</color>
     <color name="white">#FFFFFF</color>
+    <color name="background_cream">#FFF9F1</color>
+    <color name="surface_card">#FFFFFF</color>
+    <color name="orange_soft">#FFF0D9</color>
+    <color name="cream_deep">#F2E2C4</color>
+    <color name="physical_tag_text">#795548</color>
+    <color name="status_success">#2E7D32</color>
+    <color name="reader_light_background">#FFFDF7</color>
+    <color name="reader_light_text">#29241F</color>
+    <color name="reader_dark_background">#171411</color>
+    <color name="reader_dark_surface">#231F1B</color>
+    <color name="reader_dark_text">#F3EDE4</color>
 </resources>

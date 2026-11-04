@@ -17,9 +17,9 @@
 - Dashboard, local book CRUD, categories, draft/publish/unpublish, deletion confirmation.
 - Acceptance: draft hidden from User; published book visible after Admin logout/User login.
 
-## Phase 4 — Open Library integration
-- Retrofit DTOs, search, paging, Work detail lookup, cover loading, error handling, preview and duplicate-safe metadata import.
-- Acceptance: import unreadable draft with unique `open_library_work_id`; no invented description or assumed ebook URL; failed network retains local and legacy Gutendex data.
+## Phase 4 — Gutendex integration
+- Retrofit DTOs, search, paging, Gutenberg detail lookup, cover/format parsing, error handling, rights confirmation and duplicate-safe import.
+- Acceptance: import only a supported HTML/TXT public-domain source as a readable unpublished draft with unique `gutendex_id`; failed network retains all local and preserved Open Library data.
 
 ## Phase 5 — User discovery and favorites
 - Four-tab shell, Home, Discover, search/filter/sort/grid-list, detail, favorites.

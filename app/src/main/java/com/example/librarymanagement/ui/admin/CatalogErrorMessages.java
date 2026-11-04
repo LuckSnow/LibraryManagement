@@ -16,6 +16,7 @@ final class CatalogErrorMessages {
             case UNAUTHORIZED: return R.string.error_unauthorized;
             case INVALID_BOOK: return R.string.error_invalid_book;
             case INVALID_COVER_URL: return R.string.error_invalid_cover_url;
+            case INVALID_READER_SOURCE: return R.string.error_invalid_reader_source;
             case DUPLICATE_BOOK: return R.string.error_duplicate_book;
             case BOOK_NOT_FOUND: return R.string.error_book_not_found;
             case BOOK_IN_USE: return R.string.error_book_in_use;

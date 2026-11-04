@@ -34,6 +34,8 @@ final class DaoMappers {
         return new Book(
                 cursor.getLong(cursor.getColumnIndexOrThrow("id")), gutendexId,
                 openLibraryWorkId, firstPublishYear,
+                cursor.getInt(cursor.getColumnIndexOrThrow("has_ebook")) == 1,
+                cursor.getInt(cursor.getColumnIndexOrThrow("has_physical")) == 1,
                 cursor.getString(cursor.getColumnIndexOrThrow("title")),
                 cursor.getString(cursor.getColumnIndexOrThrow("author")),
                 cursor.getString(cursor.getColumnIndexOrThrow("description")),
@@ -42,6 +44,7 @@ final class DaoMappers {
                 cursor.getInt(cursor.getColumnIndexOrThrow("download_count")),
                 cursor.getString(cursor.getColumnIndexOrThrow("read_format")),
                 cursor.getString(cursor.getColumnIndexOrThrow("read_url")),
+                cursor.getString(cursor.getColumnIndexOrThrow("read_mime_type")),
                 cursor.getString(cursor.getColumnIndexOrThrow("rights_status")),
                 cursor.getInt(cursor.getColumnIndexOrThrow("is_readable")) == 1,
                 cursor.getInt(cursor.getColumnIndexOrThrow("is_published")) == 1,

@@ -1,9 +1,9 @@
 # 03 — SQLite database design
 
 ## Implementation
-Database filename: `booknest.db`; schema v2. `DatabaseHelper extends SQLiteOpenHelper`. Enable foreign keys in `onConfigure` (`db.setForeignKeyConstraintsEnabled(true)`). Use English identifiers, parameterized `selectionArgs` or prepared statements, `ContentValues`, transactions and try-with-resources for `Cursor`. Never execute database calls on UI thread.
+Database filename: `booknest.db`; schema v4. `DatabaseHelper extends SQLiteOpenHelper`. Enable foreign keys in `onConfigure` (`db.setForeignKeyConstraintsEnabled(true)`). Use English identifiers, parameterized `selectionArgs` or prepared statements, `ContentValues`, transactions and try-with-resources for `Cursor`. Never execute database calls on UI thread.
 
-## Schema v2
+## Schema v4
 ```sql
 CREATE TABLE users (
  id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -23,9 +23,11 @@ CREATE TABLE categories (
 );
 CREATE TABLE books (
  id INTEGER PRIMARY KEY AUTOINCREMENT,
- gutendex_id INTEGER UNIQUE, -- legacy Phase 4 source ID, retained for existing data
+ gutendex_id INTEGER UNIQUE,
  open_library_work_id TEXT,
  first_publish_year INTEGER,
+ has_ebook INTEGER NOT NULL DEFAULT 0 CHECK(has_ebook IN (0,1)),
+ has_physical INTEGER NOT NULL DEFAULT 0 CHECK(has_physical IN (0,1)),
  title TEXT NOT NULL,
  author TEXT NOT NULL DEFAULT 'Unknown',
  description TEXT,
@@ -34,6 +36,7 @@ CREATE TABLE books (
  download_count INTEGER NOT NULL DEFAULT 0,
  read_format TEXT,
  read_url TEXT,
+ read_mime_type TEXT,
  rights_status TEXT NOT NULL DEFAULT 'UNVERIFIED'
    CHECK(rights_status IN ('UNVERIFIED','APPROVED','REJECTED')),
  is_readable INTEGER NOT NULL DEFAULT 0 CHECK(is_readable IN (0,1)),
@@ -88,16 +91,18 @@ CREATE INDEX idx_library_book ON user_library(book_id);
 
 ## DAO contracts
 - `UserDao`: `insertUser`, `findByEmail`, `findById`, `updatePassword`; public registration must set role USER in trusted logic.
-- `BookDao`: `insertDraft`, `insertOpenLibraryDraft`, `updateBook`, `deleteBook`, `findById`, `findByOpenLibraryWorkId`, legacy `findByGutendexId`, `listAdminBooks`, `listPublishedBooks`, `searchPublishedBooks`, `setPublished`.
+- `BookDao`: `insertDraft`, `insertGutendexDraft`, `updateBook`, `deleteBook`, `findById`, `findByGutendexId`, `findByOpenLibraryWorkId` for preserved legacy records, `listAdminBooks`, `listPublishedBooks`, `searchPublishedBooks`, `setPublished`.
 - `CategoryDao`: `insert`, `update`, `delete`, `listAll`; `BookCategoryDao.replaceCategories` in transaction.
 - `FavoriteDao`: `add`, `remove`, `exists`, `listForUser` with published-book JOIN.
-- `UserLibraryDao`: `add`, `remove`, `setStatus`, `exists`, `listForUser` with published-book JOIN.
-- `ReadingProgressDao`: `upsert`, `get`, `listContinueReading`; require matching library membership and published book.
+- `UserLibraryDao`: `add`, `remove`, `setStatus`, `exists`, `listForUser`, `listEntriesForUser` and `findEntry` with published-book JOIN.
+- `ReadingProgressDao`: `upsert`, `upsertAndSetLibraryStatus`, `get`, `listContinueReading`; require matching library membership and published book. Progress and reading-status updates are transactional.
 
 ## Data integrity and migration
 - Import book + category links atomically; rollback on error.
-- Re-import of the same `open_library_work_id` must not duplicate; show a Vietnamese duplicate message.
+- Re-import of the same `gutendex_id` must not duplicate; show a Vietnamese duplicate message. Existing `open_library_work_id` uniqueness remains intact.
 - Migration v1 -> v2 adds `open_library_work_id`, `first_publish_year` and its unique index without dropping or rewriting any table. Existing `gutendex_id` values and imported Gutendex books remain untouched.
+- Migration v2 -> v3 adds `has_ebook` and `has_physical` with a safe default of `0`.
+- Migration v3 -> v4 adds nullable `read_mime_type`; existing books, account data, favorites, library entries, progress and publication state remain unchanged.
 - Removing personal-library entry cascades reading_progress but not favorite or catalog book.
 - Deleting catalog book cascades user references; require confirmation and prefer unpublish.
 - `onUpgrade` must migrate data incrementally; never drop tables as a generic upgrade strategy.
