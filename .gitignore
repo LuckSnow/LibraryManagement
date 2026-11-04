@@ -15,6 +15,9 @@ local.properties
 # Android build outputs
 *.apk
 *.aab
+captures/
+*.hprof
+*.log
 
 # OS files
 .DS_Store
@@ -22,9 +25,7 @@ Thumbs.db
 
 # Local temporary folders
 .android-work/
-.compile-check/
-.compile-check-phase2/
-.compile-check-phase2-final/
+.compile-check*/
 
 # Secrets
 .env
