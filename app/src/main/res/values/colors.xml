@@ -17,6 +17,7 @@
     <color name="cream_deep">#F2E2C4</color>
     <color name="physical_tag_text">#795548</color>
     <color name="status_success">#2E7D32</color>
+    <color name="success_soft">#E8F5E9</color>
     <color name="status_error">#B3261E</color>
     <color name="border_light">#E5E0DA</color>
     <color name="reader_light_background">#FFFDF7</color>

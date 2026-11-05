@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.BookNest.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="@dimen/spacing_12"
@@ -51,10 +53,22 @@
                 android:textAppearance="@style/TextAppearance.BookNest.Metadata" />
 
             <TextView
+                android:id="@+id/epub_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_8"
+                android:background="@drawable/bg_tag_ebook"
+                android:paddingHorizontal="@dimen/spacing_8"
+                android:paddingVertical="@dimen/spacing_4"
+                android:text="@string/tag_ebook"
+                android:textAppearance="@style/TextAppearance.BookNest.Badge"
+                android:textColor="@color/primary_strong" />
+
+            <TextView
                 android:id="@+id/ebook_status"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_4"
+                android:layout_marginTop="@dimen/spacing_6"
                 android:ellipsize="end"
                 android:maxLines="2"
                 android:textColor="@color/primary_strong"
@@ -62,13 +76,14 @@
                 android:textStyle="bold" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/preview_button"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="wrap_content"
+                android:id="@+id/import_button"
+                style="@style/Widget.BookNest.Button"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_4"
-                android:text="@string/view_details"
-                android:textSize="@dimen/text_button" />
+                android:layout_marginTop="@dimen/spacing_8"
+                android:text="@string/import_book"
+                app:icon="@drawable/ic_library_24"
+                app:iconGravity="textStart" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

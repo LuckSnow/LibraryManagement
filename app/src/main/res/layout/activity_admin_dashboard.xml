@@ -36,6 +36,7 @@
             android:useDefaultMargins="false">
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.BookNest.Card"
                 android:layout_width="0dp" android:layout_height="wrap_content"
                 android:layout_columnWeight="1" android:layout_marginEnd="@dimen/spacing_4"
                 android:layout_marginBottom="@dimen/spacing_8">
@@ -53,6 +54,7 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.BookNest.Card"
                 android:layout_width="0dp" android:layout_height="wrap_content"
                 android:layout_columnWeight="1" android:layout_marginStart="@dimen/spacing_4"
                 android:layout_marginBottom="@dimen/spacing_8">
@@ -70,6 +72,7 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.BookNest.Card"
                 android:layout_width="0dp" android:layout_height="wrap_content"
                 android:layout_columnWeight="1" android:layout_marginEnd="@dimen/spacing_4">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -86,6 +89,7 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.BookNest.Card"
                 android:layout_width="0dp" android:layout_height="wrap_content"
                 android:layout_columnWeight="1" android:layout_marginStart="@dimen/spacing_4">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -107,19 +111,23 @@
             android:textAppearance="@style/TextAppearance.BookNest.SectionTitle" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/manage_books_button" android:layout_width="match_parent"
+            android:id="@+id/manage_books_button" style="@style/Widget.BookNest.Button"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_12"
-            android:text="@string/manage_books" />
+            android:text="@string/manage_books" app:icon="@drawable/ic_library_24"
+            app:iconGravity="textStart" />
         <com.google.android.material.button.MaterialButton
             android:id="@+id/manage_categories_button"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_8" android:text="@string/manage_categories" />
+            android:layout_marginTop="@dimen/spacing_8" android:text="@string/manage_categories"
+            app:icon="@drawable/ic_settings_24" app:iconGravity="textStart" />
         <com.google.android.material.button.MaterialButton
             android:id="@+id/import_books_button"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_8" android:text="@string/import_from_gutendex" />
+            android:layout_marginTop="@dimen/spacing_8" android:text="@string/import_from_gutendex"
+            app:icon="@drawable/ic_search_24" app:iconGravity="textStart" />
         <com.google.android.material.button.MaterialButton
             android:id="@+id/logout_button" style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="match_parent" android:layout_height="wrap_content"

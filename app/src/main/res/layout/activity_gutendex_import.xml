@@ -12,9 +12,9 @@
         style="@style/Widget.BookNest.IconButton"
         android:contentDescription="@string/back"
         android:src="@drawable/ic_arrow_back_24"
-        app:tint="@color/text_primary_light"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:tint="@color/text_primary_light" />
 
     <TextView
         android:id="@+id/screen_title"
@@ -24,7 +24,7 @@
         android:gravity="center"
         android:maxLines="1"
         android:text="@string/import_from_gutendex"
-        android:textAppearance="@style/TextAppearance.BookNest.SectionTitle"
+        android:textAppearance="@style/TextAppearance.BookNest.ScreenTitle"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/back_button"
         app:layout_constraintTop_toTopOf="@id/back_button" />
@@ -43,30 +43,32 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_12"
         android:hint="@string/gutendex_search_hint"
-        app:layout_constraintEnd_toStartOf="@id/search_button"
+        app:endIconMode="clear_text"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/header_bottom">
+        app:layout_constraintTop_toBottomOf="@id/header_bottom"
+        app:startIconDrawable="@drawable/ic_search_24">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/query_input"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:imeOptions="actionSearch"
+            android:imeOptions="actionDone"
             android:inputType="text"
             android:maxLength="200"
             android:singleLine="true" />
     </com.google.android.material.textfield.TextInputLayout>
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/search_button"
-        android:layout_width="wrap_content"
+    <TextView
+        android:id="@+id/catalog_title"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/spacing_8"
-        android:minHeight="@dimen/minimum_touch_target"
-        android:text="@string/search"
-        app:layout_constraintBottom_toBottomOf="@id/query_layout"
+        android:layout_marginTop="@dimen/spacing_16"
+        android:text="@string/gutendex_catalog_title"
+        android:textAppearance="@style/TextAppearance.BookNest.SectionTitle"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/query_layout" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/query_layout" />
 
     <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/progress"
@@ -76,7 +78,7 @@
         android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/query_layout" />
+        app:layout_constraintTop_toBottomOf="@id/catalog_title" />
 
     <LinearLayout
         android:id="@+id/error_state"
@@ -88,14 +90,14 @@
         android:orientation="vertical"
         android:padding="@dimen/spacing_16"
         android:visibility="gone"
-        app:layout_constraintBottom_toTopOf="@id/page_controls"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/progress">
 
         <TextView
             android:id="@+id/error_message"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
             android:textAppearance="@style/TextAppearance.BookNest.Body" />
@@ -111,59 +113,33 @@
 
     <TextView
         android:id="@+id/empty_state"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:gravity="center"
         android:text="@string/gutendex_empty"
-        android:visibility="gone"
-        app:layout_constraintBottom_toTopOf="@id/page_controls"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/progress" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/result_list"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:clipToPadding="false"
-        android:paddingTop="@dimen/spacing_12"
-        android:paddingBottom="@dimen/spacing_12"
-        android:visibility="gone"
-        app:layout_constraintBottom_toTopOf="@id/page_controls"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/progress" />
-
-    <LinearLayout
-        android:id="@+id/page_controls"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
+        android:textAppearance="@style/TextAppearance.BookNest.Body"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/progress" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/previous_button"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/previous_page" />
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipe_refresh"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/progress">
 
-        <TextView
-            android:id="@+id/page_label"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:textAppearance="?attr/textAppearanceLabelLarge" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/next_button"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/next_page" />
-    </LinearLayout>
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/result_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingTop="@dimen/spacing_12"
+            android:paddingBottom="@dimen/spacing_16" />
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

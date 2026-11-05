@@ -16,6 +16,7 @@ import com.example.librarymanagement.data.repository.BookRepository;
 import com.example.librarymanagement.data.remote.GutendexApi;
 import com.example.librarymanagement.data.remote.GutendexHttpInterceptor;
 import com.example.librarymanagement.data.repository.GutendexRepository;
+import com.example.librarymanagement.data.repository.GutendexRecommendationCache;
 import com.example.librarymanagement.data.repository.LibraryRepository;
 import com.example.librarymanagement.data.repository.ReaderContentRepository;
 import com.example.librarymanagement.domain.AuthorizationGuard;
@@ -71,7 +72,8 @@ public final class BookNestApplication extends Application {
                 .build()
                 .create(GutendexApi.class);
         gutendexRepository = new GutendexRepository(
-                gutendexApi, new BookDao(databaseHelper), authorizationGuard, executors);
+                gutendexApi, new BookDao(databaseHelper), authorizationGuard, executors,
+                new GutendexRecommendationCache(this));
         libraryRepository = new LibraryRepository(
                 new BookDao(databaseHelper), new CategoryDao(databaseHelper),
                 new BookCategoryDao(databaseHelper), new FavoriteDao(databaseHelper),

@@ -259,7 +259,11 @@
     <string name="reader_theme_light">Nền sáng</string>
 
     <string name="import_from_gutendex">Nhập sách từ Gutendex</string>
-    <string name="gutendex_search_hint">Tên sách, tác giả hoặc Gutenberg ID</string>
+    <string name="gutendex_catalog_title">Sách EPUB đề xuất</string>
+    <string name="gutendex_search_results_title">Kết quả tìm kiếm</string>
+    <string name="gutendex_imported">Đã nhập</string>
+    <string name="loading_more_books">Đang tải thêm sách</string>
+    <string name="gutendex_search_hint">Tìm tên sách, tác giả...</string>
     <string name="gutendex_page">Trang %1$d · %2$d kết quả</string>
     <string name="gutendex_empty">Không tìm thấy sách phù hợp trên Gutendex</string>
     <string name="gutendex_preview_title">Thông tin sách Gutendex</string>
@@ -280,7 +284,7 @@
     <string name="gutendex_missing_ebook">Không thể nhập: sách chưa có phiên bản EPUB.</string>
     <string name="gutendex_unsupported_format_reason">Không thể nhập: EPUB không có URL HTTPS hợp lệ.</string>
     <string name="gutendex_rights_confirmation">Tôi đã kiểm tra quyền sử dụng và xác nhận nguồn toàn văn này được phép đọc trong ứng dụng</string>
-    <string name="error_gutendex_query">Vui lòng nhập từ khóa tìm kiếm từ 1 đến 200 ký tự.</string>
+    <string name="error_gutendex_query">Từ khóa tìm kiếm không được vượt quá 200 ký tự.</string>
     <string name="error_gutendex_connection">Không thể kết nối Gutendex. Vui lòng kiểm tra mạng và thử lại.</string>
     <string name="error_gutendex_connect">Không thể thiết lập kết nối đến Gutendex. Dịch vụ có thể đang gián đoạn; vui lòng thử lại.</string>
     <string name="error_gutendex_dns">Không tìm thấy máy chủ Gutendex. Vui lòng kiểm tra kết nối Internet hoặc DNS.</string>
@@ -297,4 +301,5 @@
     <string name="error_gutendex_duplicate">Sách có Gutenberg ID này đã tồn tại trong danh mục.</string>
     <string name="source_gutendex">Project Gutenberg qua Gutendex · #%1$d</string>
     <string name="status_action">Trạng thái</string>
+    <string name="more_actions">Thao tác khác</string>
 </resources>

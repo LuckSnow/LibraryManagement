@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.librarymanagement.R;
@@ -63,17 +64,26 @@ public final class AdminCategoriesActivity extends AdminProtectedActivity
             dialogBinding.nameInput.setText(category.name);
             dialogBinding.descriptionInput.setText(category.description);
         }
-        new MaterialAlertDialogBuilder(this)
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
                 .setTitle(category == null
                         ? R.string.add_category_title : R.string.edit_category_title)
                 .setView(dialogBinding.getRoot())
                 .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.save, (dialog, which) -> {
+                .setPositiveButton(R.string.save, null)
+                .create();
+        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(view -> {
+                    String name = UiUtils.text(dialogBinding.nameInput).trim();
+                    if (name.isEmpty()) {
+                        dialogBinding.nameLayout.setError(getString(R.string.error_invalid_category));
+                        return;
+                    }
+                    dialogBinding.nameLayout.setError(null);
                     long id = category == null ? 0L : category.id;
-                    saveCategory(id, UiUtils.text(dialogBinding.nameInput),
-                            UiUtils.text(dialogBinding.descriptionInput));
-                })
-                .show();
+                    dialog.dismiss();
+                    saveCategory(id, name, UiUtils.text(dialogBinding.descriptionInput));
+                }));
+        dialog.show();
     }
 
     private void saveCategory(long id, String name, String description) {

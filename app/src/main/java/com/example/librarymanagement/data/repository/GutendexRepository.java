@@ -25,6 +25,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 
 import com.google.gson.JsonParseException;
 import com.google.gson.stream.MalformedJsonException;
@@ -40,26 +42,72 @@ public final class GutendexRepository {
     public static final String BASE_URL = "https://gutendex.com/";
     private static final int MAX_QUERY_LENGTH = 200;
     private static final int MAX_DESCRIPTION_LENGTH = 5000;
+    private static final String EPUB_MIME_TYPE = "application/epub+zip";
 
     private final GutendexApi api;
     private final BookDao books;
     private final AuthorizationGuard authorizationGuard;
     private final AppExecutors executors;
+    private final GutendexRecommendationCache recommendationCache;
 
     public GutendexRepository(GutendexApi api, BookDao books,
                               AuthorizationGuard authorizationGuard,
-                              AppExecutors executors) {
+                              AppExecutors executors,
+                              GutendexRecommendationCache recommendationCache) {
         this.api = api;
         this.books = books;
         this.authorizationGuard = authorizationGuard;
         this.executors = executors;
+        this.recommendationCache = recommendationCache;
+    }
+
+    public void loadRecommendations(
+            ResultCallback<RecommendationSet, GutendexError> callback) {
+        requireAdmin(() -> executors.diskIo().execute(() -> {
+            List<GutendexBookDto> cached;
+            try {
+                cached = recommendationCache.load();
+            } catch (IOException cacheFailure) {
+                Log.w(LOG_TAG, "recommendation cache read failed exception="
+                        + cacheFailure.getClass().getSimpleName());
+                cached = Collections.emptyList();
+            }
+            deliver(Result.success(new RecommendationSet(
+                    cached, importedIdsFor(cached))), callback);
+        }), callback);
+    }
+
+    public void refreshRecommendations(
+            ResultCallback<RecommendationSet, GutendexError> callback) {
+        search("", 1, result -> {
+            if (!result.isSuccess()) {
+                callback.onResult(Result.failure(result.error));
+                return;
+            }
+            List<GutendexBookDto> recommendations =
+                    GutendexRecommendationCache.sanitize(result.value.books);
+            executors.diskIo().execute(() -> {
+                try {
+                    recommendationCache.save(recommendations);
+                } catch (IOException cacheFailure) {
+                    Log.w(LOG_TAG, "recommendation cache write failed exception="
+                            + cacheFailure.getClass().getSimpleName());
+                }
+                Set<Long> imported = new HashSet<>();
+                for (GutendexBookDto book : recommendations) {
+                    if (result.value.importedIds.contains(book.id)) imported.add(book.id);
+                }
+                deliver(Result.success(new RecommendationSet(
+                        recommendations, imported)), callback);
+            });
+        });
     }
 
     public void search(String query, int page,
                        ResultCallback<SearchPage, GutendexError> callback) {
         String normalizedQuery = normalize(query);
         requireAdmin(() -> {
-            if (normalizedQuery.isEmpty() || normalizedQuery.length() > MAX_QUERY_LENGTH) {
+            if (normalizedQuery.length() > MAX_QUERY_LENGTH) {
                 callback.onResult(Result.failure(GutendexError.INVALID_QUERY));
                 return;
             }
@@ -69,8 +117,9 @@ public final class GutendexRepository {
                 try {
                     boolean idQuery = normalizedQuery.matches("[0-9]+");
                     Response<GutendexSearchResponse> response = api.searchBooks(
-                            idQuery ? null : normalizedQuery,
+                            idQuery || normalizedQuery.isEmpty() ? null : normalizedQuery,
                             idQuery ? normalizedQuery : null,
+                            EPUB_MIME_TYPE,
                             requestedPage).execute();
                     if (!response.isSuccessful()) {
                         GutendexError httpError = classifyHttpError(response.code());
@@ -80,15 +129,18 @@ public final class GutendexRepository {
                         result = Result.failure(GutendexError.INVALID_RESPONSE);
                     } else {
                         GutendexSearchResponse body = response.body();
+                        Set<Long> importedIds = new HashSet<>();
                         for (GutendexBookDto book : body.results) {
                             if (book != null && book.id > 0L) {
-                                migrateLegacySourceIfEligible(
-                                        books.findByGutendexId(book.id), book);
+                                Book existing = books.findByGutendexId(book.id);
+                                migrateLegacySourceIfEligible(existing, book);
+                                if (existing != null) importedIds.add(book.id);
                             }
                         }
                         result = Result.success(new SearchPage(
                                 body.results, requestedPage, body.count,
-                                body.previous != null, body.next != null));
+                                body.previous != null, body.next != null,
+                                body.next, nextPageNumber(body.next), importedIds));
                     }
                 } catch (MalformedJsonException malformedJson) {
                     logFailure("search", malformedJson, GutendexError.PARSE_ERROR);
@@ -276,6 +328,34 @@ public final class GutendexRepository {
         return value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
     }
 
+    private Set<Long> importedIdsFor(List<GutendexBookDto> source) {
+        Set<Long> imported = new HashSet<>();
+        for (GutendexBookDto book : source) {
+            if (book != null && book.id > 0L && books.findByGutendexId(book.id) != null) {
+                imported.add(book.id);
+            }
+        }
+        return imported;
+    }
+
+    private static int nextPageNumber(String nextUrl) {
+        if (nextUrl == null || nextUrl.trim().isEmpty()) return -1;
+        try {
+            String query = URI.create(nextUrl.trim()).getRawQuery();
+            if (query == null) return -1;
+            for (String parameter : query.split("&")) {
+                String[] parts = parameter.split("=", 2);
+                if (parts.length == 2 && "page".equals(parts[0])) {
+                    int page = Integer.parseInt(parts[1]);
+                    return page > 0 ? page : -1;
+                }
+            }
+        } catch (IllegalArgumentException ignored) {
+            return -1;
+        }
+        return -1;
+    }
+
     private void migrateLegacySourceIfEligible(Book existing, GutendexBookDto source) {
         if (existing == null || existing.gutendexId == null
                 || existing.gutendexId != source.id
@@ -392,14 +472,31 @@ public final class GutendexRepository {
         public final int totalCount;
         public final boolean hasPrevious;
         public final boolean hasNext;
+        public final String nextPageUrl;
+        public final int nextPageNumber;
+        public final Set<Long> importedIds;
 
         SearchPage(List<GutendexBookDto> books, int page, int totalCount,
-                   boolean hasPrevious, boolean hasNext) {
+                   boolean hasPrevious, boolean hasNext, String nextPageUrl,
+                   int nextPageNumber, Set<Long> importedIds) {
             this.books = Collections.unmodifiableList(new ArrayList<>(books));
             this.page = page;
             this.totalCount = totalCount;
             this.hasPrevious = hasPrevious;
             this.hasNext = hasNext;
+            this.nextPageUrl = nextPageUrl;
+            this.nextPageNumber = nextPageNumber;
+            this.importedIds = Collections.unmodifiableSet(new HashSet<>(importedIds));
+        }
+    }
+
+    public static final class RecommendationSet {
+        public final List<GutendexBookDto> books;
+        public final Set<Long> importedIds;
+
+        RecommendationSet(List<GutendexBookDto> books, Set<Long> importedIds) {
+            this.books = Collections.unmodifiableList(new ArrayList<>(books));
+            this.importedIds = Collections.unmodifiableSet(new HashSet<>(importedIds));
         }
     }
 

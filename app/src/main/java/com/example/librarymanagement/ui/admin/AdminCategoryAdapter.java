@@ -1,11 +1,14 @@
 package com.example.librarymanagement.ui.admin;
 
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.widget.PopupMenu;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.librarymanagement.R;
 import com.example.librarymanagement.data.local.model.Category;
 import com.example.librarymanagement.databinding.ItemAdminCategoryBinding;
 
@@ -68,10 +71,32 @@ final class AdminCategoryAdapter
         void bind(Category category) {
             binding.categoryName.setText(category.name);
             binding.categoryDescription.setText(category.description == null ? "" : category.description);
-            binding.editButton.setEnabled(actionsEnabled);
-            binding.deleteButton.setEnabled(actionsEnabled);
-            binding.editButton.setOnClickListener(view -> listener.onEdit(category));
-            binding.deleteButton.setOnClickListener(view -> listener.onDelete(category));
+            binding.categoryDescription.setVisibility(
+                    category.description == null || category.description.trim().isEmpty()
+                            ? View.GONE : View.VISIBLE);
+            binding.moreButton.setEnabled(actionsEnabled);
+            binding.moreButton.setOnClickListener(view -> showActions(view, category));
+            binding.getRoot().setOnClickListener(view -> {
+                if (actionsEnabled) listener.onEdit(category);
+            });
+        }
+
+        private void showActions(View anchor, Category category) {
+            PopupMenu menu = new PopupMenu(anchor.getContext(), anchor);
+            menu.inflate(R.menu.menu_admin_category_actions);
+            menu.setOnMenuItemClickListener(item -> {
+                int id = item.getItemId();
+                if (id == R.id.action_edit) {
+                    listener.onEdit(category);
+                    return true;
+                }
+                if (id == R.id.action_delete) {
+                    listener.onDelete(category);
+                    return true;
+                }
+                return false;
+            });
+            menu.show();
         }
     }
 }

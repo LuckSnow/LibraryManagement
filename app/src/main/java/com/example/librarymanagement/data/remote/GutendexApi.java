@@ -12,6 +12,7 @@ public interface GutendexApi {
     @GET("books/")
     Call<GutendexSearchResponse> searchBooks(@Query("search") String query,
                                              @Query("ids") String ids,
+                                             @Query("mime_type") String mimeType,
                                              @Query("page") int page);
 
     @GET("books/{id}/")

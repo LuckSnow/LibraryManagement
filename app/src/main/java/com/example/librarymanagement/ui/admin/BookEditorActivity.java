@@ -35,6 +35,7 @@ public final class BookEditorActivity extends AdminProtectedActivity {
         binding.screenTitle.setText(bookId == 0L
                 ? R.string.add_book_title : R.string.edit_book_title);
         binding.backButton.setOnClickListener(view -> finish());
+        binding.cancelButton.setOnClickListener(view -> finish());
         binding.selectCategoriesButton.setOnClickListener(view -> selectCategories());
         binding.saveButton.setOnClickListener(view -> save());
     }
@@ -153,6 +154,7 @@ public final class BookEditorActivity extends AdminProtectedActivity {
     private void setLoading(boolean loading) {
         binding.progress.setVisibility(loading ? View.VISIBLE : View.GONE);
         binding.saveButton.setEnabled(!loading);
+        binding.cancelButton.setEnabled(!loading);
         binding.selectCategoriesButton.setEnabled(!loading);
         binding.ebookSwitch.setEnabled(!loading);
         binding.physicalSwitch.setEnabled(!loading);
