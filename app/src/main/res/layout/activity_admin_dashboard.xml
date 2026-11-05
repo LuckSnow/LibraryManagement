@@ -1,136 +1,160 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/background_cream"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="@dimen/spacing_24">
+        android:padding="@dimen/spacing_20">
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/admin_dashboard_title"
-            android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+            android:textAppearance="@style/TextAppearance.BookNest.ScreenTitle" />
 
         <TextView
             android:id="@+id/welcome"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_8"
-            android:textAppearance="?attr/textAppearanceBodyLarge" />
-
-        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_24"
-            android:orientation="horizontal"
-            android:weightSum="2">
+            android:layout_marginTop="@dimen/spacing_4"
+            android:textAppearance="@style/TextAppearance.BookNest.Body"
+            android:textColor="@color/text_secondary_light" />
 
-            <TextView
-                android:id="@+id/total_books_value"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:padding="@dimen/spacing_16"
-                android:text="@string/zero"
-                android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                android:contentDescription="@string/total_books" />
-
-            <TextView
-                android:id="@+id/published_books_value"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:padding="@dimen/spacing_16"
-                android:text="@string/zero"
-                android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                android:contentDescription="@string/published_books" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:weightSum="2">
-
-            <TextView
-                android:id="@+id/draft_books_value"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:padding="@dimen/spacing_16"
-                android:text="@string/zero"
-                android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                android:contentDescription="@string/draft_books" />
-
-            <TextView
-                android:id="@+id/total_categories_value"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:padding="@dimen/spacing_16"
-                android:text="@string/zero"
-                android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                android:contentDescription="@string/total_categories" />
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_8"
-            android:text="@string/dashboard_stats_hint"
-            android:textAppearance="?attr/textAppearanceBodyMedium" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/manage_books_button"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_24"
-            android:minHeight="@dimen/minimum_touch_target"
-            android:text="@string/manage_books" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/manage_categories_button"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_12"
-            android:minHeight="@dimen/minimum_touch_target"
-            android:text="@string/manage_categories" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/import_books_button"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_12"
-            android:minHeight="@dimen/minimum_touch_target"
-            android:text="@string/import_from_gutendex" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/logout_button"
-            style="@style/Widget.Material3.Button.TextButton"
+        <GridLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_16"
-            android:minHeight="@dimen/minimum_touch_target"
-            android:text="@string/logout" />
+            android:columnCount="2"
+            android:rowCount="2"
+            android:useDefaultMargins="false">
 
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_columnWeight="1" android:layout_marginEnd="@dimen/spacing_4"
+                android:layout_marginBottom="@dimen/spacing_8">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:padding="@dimen/spacing_16">
+                    <TextView android:id="@+id/total_books_value" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:text="@string/zero"
+                        android:textColor="@color/primary_strong"
+                        android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                        android:textStyle="bold" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_4" android:text="@string/total_books"
+                        android:textAppearance="@style/TextAppearance.BookNest.Metadata" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_columnWeight="1" android:layout_marginStart="@dimen/spacing_4"
+                android:layout_marginBottom="@dimen/spacing_8">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:padding="@dimen/spacing_16">
+                    <TextView android:id="@+id/published_books_value" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:text="@string/zero"
+                        android:textColor="@color/status_success"
+                        android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                        android:textStyle="bold" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_4" android:text="@string/published_books"
+                        android:textAppearance="@style/TextAppearance.BookNest.Metadata" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_columnWeight="1" android:layout_marginEnd="@dimen/spacing_4">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:padding="@dimen/spacing_16">
+                    <TextView android:id="@+id/draft_books_value" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:text="@string/zero"
+                        android:textColor="@color/primary_strong"
+                        android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                        android:textStyle="bold" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_4" android:text="@string/draft_books"
+                        android:textAppearance="@style/TextAppearance.BookNest.Metadata" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_columnWeight="1" android:layout_marginStart="@dimen/spacing_4">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:padding="@dimen/spacing_16">
+                    <TextView android:id="@+id/total_categories_value" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:text="@string/zero"
+                        android:textColor="@color/primary_strong"
+                        android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                        android:textStyle="bold" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_4" android:text="@string/total_categories"
+                        android:textAppearance="@style/TextAppearance.BookNest.Metadata" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </GridLayout>
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_12" android:text="@string/admin_quick_actions"
+            android:textAppearance="@style/TextAppearance.BookNest.SectionTitle" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/manage_books_button" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_12"
+            android:text="@string/manage_books" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/manage_categories_button"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_8" android:text="@string/manage_categories" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/import_books_button"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_8" android:text="@string/import_from_gutendex" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/logout_button" style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_12" android:text="@string/logout" />
         <com.google.android.material.progressindicator.LinearProgressIndicator
-            android:id="@+id/progress"
+            android:id="@+id/progress" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_8"
+            android:contentDescription="@string/loading" android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/error_state"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_8"
-            android:contentDescription="@string/loading"
-            android:visibility="gone" />
+            android:layout_marginTop="@dimen/spacing_12"
+            android:background="@color/surface_card"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="@dimen/spacing_16"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/error_message"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="@string/error_database"
+                android:textAppearance="@style/TextAppearance.BookNest.Body" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/retry_button"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_8"
+                android:text="@string/retry" />
+        </LinearLayout>
     </LinearLayout>
-</ScrollView>
+</androidx.core.widget.NestedScrollView>

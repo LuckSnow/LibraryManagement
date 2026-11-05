@@ -43,12 +43,12 @@
                     <TextView android:id="@+id/ebook_tag" android:layout_width="wrap_content"
                         android:layout_height="wrap_content" android:background="@drawable/bg_tag_ebook"
                         android:text="@string/tag_ebook" android:textColor="@color/primary_strong"
-                        android:textSize="12sp" android:textStyle="bold" />
+                        android:textAppearance="@style/TextAppearance.BookNest.Badge" />
                     <TextView android:id="@+id/physical_tag" android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:background="@drawable/bg_tag_physical" android:text="@string/tag_physical"
-                        android:textColor="@color/physical_tag_text" android:textSize="12sp"
-                        android:textStyle="bold" />
+                        android:textColor="@color/physical_tag_text"
+                        android:textAppearance="@style/TextAppearance.BookNest.Badge" />
                 </com.google.android.material.chip.ChipGroup>
                 <com.google.android.material.button.MaterialButton android:id="@+id/favorite_button"
                     style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent"

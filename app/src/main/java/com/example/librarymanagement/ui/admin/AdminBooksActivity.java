@@ -31,6 +31,7 @@ public final class AdminBooksActivity extends AdminProtectedActivity
         binding.bookList.setAdapter(adapter);
         binding.backButton.setOnClickListener(view -> finish());
         binding.addBookButton.setOnClickListener(view -> openEditor(0L));
+        binding.retryButton.setOnClickListener(view -> loadBooks());
     }
 
     @Override
@@ -39,15 +40,20 @@ public final class AdminBooksActivity extends AdminProtectedActivity
     }
 
     private void loadBooks() {
+        binding.errorState.setVisibility(View.GONE);
+        binding.emptyState.setVisibility(View.GONE);
         setLoading(true);
         application().bookRepository().listAdminBooks(result -> {
             if (isFinishing() || isDestroyed()) return;
             setLoading(false);
             if (!result.isSuccess()) {
-                showError(result.error);
+                binding.bookList.setVisibility(View.GONE);
+                binding.errorMessage.setText(CatalogErrorMessages.forError(result.error));
+                binding.errorState.setVisibility(View.VISIBLE);
                 return;
             }
             adapter.submit(result.value);
+            binding.bookList.setVisibility(View.VISIBLE);
             binding.emptyState.setVisibility(result.value.isEmpty() ? View.VISIBLE : View.GONE);
         });
     }
@@ -104,5 +110,6 @@ public final class AdminBooksActivity extends AdminProtectedActivity
     private void setLoading(boolean loading) {
         binding.progress.setVisibility(loading ? View.VISIBLE : View.GONE);
         binding.addBookButton.setEnabled(!loading);
+        if (adapter != null) adapter.setActionsEnabled(!loading);
     }
 }

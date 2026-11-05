@@ -6,6 +6,10 @@
         <item name="colorSurface">@color/surface_dark</item>
         <item name="android:textColorPrimary">@color/text_primary_dark</item>
         <item name="android:textColorSecondary">@color/text_secondary_dark</item>
+        <item name="materialButtonStyle">@style/Widget.BookNest.Button</item>
+        <item name="materialCardViewStyle">@style/Widget.BookNest.Card</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
     </style>
 
     <style name="Theme.LibraryManagement" parent="Base.Theme.LibraryManagement" />

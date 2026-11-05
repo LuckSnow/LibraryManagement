@@ -3,6 +3,7 @@ package com.example.librarymanagement.ui.reader;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -37,11 +38,17 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public final class ReaderActivity extends UserProtectedActivity {
     private static final String EXTRA_BOOK_ID = "book_id";
     private static final String CONTENT_HOST = "booknest.local";
     private static final long SAVE_DELAY_MS = 750L;
+    private static final Pattern VIEWPORT_META = Pattern.compile(
+            "(?is)<meta\\b[^>]*\\bname\\s*=\\s*[\"']viewport[\"'][^>]*?/?>");
+    private static final String RESPONSIVE_VIEWPORT =
+            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />";
 
     private ActivityReaderBinding binding;
     private ReaderPreferences preferences;
@@ -81,6 +88,11 @@ public final class ReaderActivity extends UserProtectedActivity {
         settings.setAllowContentAccess(false);
         settings.setDomStorageEnabled(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setUseWideViewPort(true);
+        settings.setLoadWithOverviewMode(false);
+        settings.setSupportZoom(false);
+        settings.setBuiltInZoomControls(false);
+        settings.setDisplayZoomControls(false);
         binding.readerWebView.setWebViewClient(new EpubWebViewClient());
         binding.readerWebView.setOnScrollChangeListener(
                 (View.OnScrollChangeListener) (view, x, y, oldX, oldY) -> onReaderScrolled());
@@ -155,20 +167,74 @@ public final class ReaderActivity extends UserProtectedActivity {
 
     private String applyReadingStyle(String xhtml) {
         boolean dark = preferences.darkMode();
-        String background = dark ? "#17120F" : "#FFF9F1";
-        String foreground = dark ? "#F4EDE7" : "#2B211C";
-        String link = dark ? "#FFB74D" : "#E57C00";
+        String background = colorToCss(getColor(dark
+                ? R.color.reader_dark_background : R.color.reader_light_background));
+        String foreground = colorToCss(getColor(dark
+                ? R.color.reader_dark_text : R.color.reader_light_text));
+        String link = colorToCss(getColor(R.color.primary_strong));
+        float fontSize = preferences.fontSize();
+        String darkOverrides = dark
+                ? "p,div,section,article,aside,header,footer,li,blockquote,h1,h2,h3,h4,h5,h6,"
+                + "td,th,dt,dd,figcaption{color:" + foreground
+                + "!important;background-color:transparent!important;}"
+                : "";
         String style = String.format(Locale.US,
-                "<style id=\"booknest-reader\">html,body{background:%s!important;color:%s!important;}"
-                        + "body{line-height:1.65!important;"
-                        + "padding:12px 16px 28px!important;margin:0!important;font-family:serif;}"
-                        + "img,svg{max-width:100%%!important;height:auto!important;}"
-                        + "a{color:%s!important;}</style>",
-                background, foreground, link);
-        String lower = xhtml.toLowerCase(Locale.ROOT);
+                "<style id=\"booknest-reader\">"
+                        + "html{width:100%%!important;max-width:100%%!important;"
+                        + "overflow-x:hidden!important;-webkit-text-size-adjust:100%%;}"
+                        + "html,body{background:%s!important;color:%s!important;}"
+                        + "*,*::before,*::after{box-sizing:border-box;}"
+                        + "body{width:auto!important;min-width:0!important;max-width:100%%!important;"
+                        + "overflow-x:hidden!important;overflow-wrap:anywhere;word-wrap:break-word;"
+                        + "font-size:%.2fpx!important;line-height:1.65!important;"
+                        + "padding:12px 16px 28px!important;margin:0!important;}"
+                        + "section,article,aside,header,footer,div,p,blockquote,figure{"
+                        + "max-width:100%%!important;}"
+                        + "p,li,blockquote,dd,dt,figcaption,td,th{overflow-wrap:anywhere;"
+                        + "word-break:normal;font-size:1em!important;line-height:1.65!important;}"
+                        + "img,svg,video,canvas{max-width:100%%!important;height:auto!important;"
+                        + "object-fit:contain;}"
+                        + "@media (max-width:480px){"
+                        + "p.nind>.letra{float:none!important;clear:both!important;"
+                        + "display:block!important;width:fit-content!important;"
+                        + "max-width:100%%!important;margin:.25em auto .75em!important;"
+                        + "font-size:inherit!important;line-height:1!important;}"
+                        + "p.nind>.letra>img{float:none!important;display:block!important;"
+                        + "width:auto!important;max-width:100%%!important;height:auto!important;"
+                        + "margin:0 auto!important;}}"
+                        + "figure{max-width:100%%!important;margin-left:auto!important;"
+                        + "margin-right:auto!important;}"
+                        + "iframe,object,embed{max-width:100%%!important;}"
+                        + "table,pre{display:block;max-width:100%%!important;"
+                        + "overflow-x:auto!important;-webkit-overflow-scrolling:touch;}"
+                        + "math{max-width:100%%!important;}"
+                        + "pre{white-space:pre;}a{color:%s!important;}%s</style>",
+                background, foreground, fontSize, link, darkOverrides);
+        String prepared = ensureResponsiveViewport(xhtml);
+        String lower = prepared.toLowerCase(Locale.ROOT);
         int headEnd = lower.indexOf("</head>");
-        return headEnd >= 0 ? xhtml.substring(0, headEnd) + style + xhtml.substring(headEnd)
-                : style + xhtml;
+        if (headEnd >= 0) {
+            return prepared.substring(0, headEnd) + style + prepared.substring(headEnd);
+        }
+        int bodyStart = lower.indexOf("<body");
+        int bodyOpenEnd = bodyStart < 0 ? -1 : lower.indexOf('>', bodyStart);
+        return bodyOpenEnd >= 0
+                ? prepared.substring(0, bodyOpenEnd + 1) + style
+                + prepared.substring(bodyOpenEnd + 1)
+                : prepared;
+    }
+
+    private static String ensureResponsiveViewport(String xhtml) {
+        Matcher viewport = VIEWPORT_META.matcher(xhtml);
+        if (viewport.find()) {
+            return viewport.replaceFirst(Matcher.quoteReplacement(RESPONSIVE_VIEWPORT));
+        }
+        String lower = xhtml.toLowerCase(Locale.ROOT);
+        int headStart = lower.indexOf("<head");
+        int headOpenEnd = headStart < 0 ? -1 : lower.indexOf('>', headStart);
+        if (headOpenEnd < 0) return xhtml;
+        return xhtml.substring(0, headOpenEnd + 1) + RESPONSIVE_VIEWPORT
+                + xhtml.substring(headOpenEnd + 1);
     }
 
     private void changeChapter(int delta) {
@@ -274,8 +340,6 @@ public final class ReaderActivity extends UserProtectedActivity {
     private void applyReaderPreferences(boolean reloadChapter) {
         binding.fontSizeText.setText(getString(
                 R.string.font_size_value, (int) preferences.fontSize()));
-        binding.readerWebView.getSettings().setTextZoom(Math.round(
-                preferences.fontSize() * 100f / ReaderPreferences.DEFAULT_FONT_SIZE));
         boolean dark = preferences.darkMode();
         int background = getColor(dark
                 ? R.color.reader_dark_background : R.color.reader_light_background);
@@ -285,6 +349,9 @@ public final class ReaderActivity extends UserProtectedActivity {
         binding.readerWebView.setBackgroundColor(background);
         binding.readerToolbar.setBackgroundColor(surface);
         binding.readerBottomContainer.setBackgroundColor(surface);
+        binding.errorState.setBackgroundColor(surface);
+        binding.controlsDivider.setBackgroundColor(Color.argb(
+                48, Color.red(text), Color.green(text), Color.blue(text)));
         binding.bookTitle.setTextColor(text);
         binding.errorMessage.setTextColor(text);
         binding.backButton.setColorFilter(text);
@@ -311,6 +378,7 @@ public final class ReaderActivity extends UserProtectedActivity {
         binding.loading.setVisibility(loading ? View.VISIBLE : View.GONE);
         binding.readerWebView.setVisibility(loading ? View.INVISIBLE : View.VISIBLE);
         binding.chapterControls.setVisibility(loading ? View.GONE : View.VISIBLE);
+        binding.controlsDivider.setVisibility(loading ? View.GONE : View.VISIBLE);
         binding.readerControls.setVisibility(loading ? View.GONE : View.VISIBLE);
         if (loading) binding.errorState.setVisibility(View.GONE);
     }
@@ -319,6 +387,7 @@ public final class ReaderActivity extends UserProtectedActivity {
         showLoading(false);
         binding.readerWebView.setVisibility(View.GONE);
         binding.chapterControls.setVisibility(View.GONE);
+        binding.controlsDivider.setVisibility(View.GONE);
         binding.readerControls.setVisibility(View.GONE);
         binding.errorMessage.setText(message);
         binding.errorState.setVisibility(View.VISIBLE);
@@ -361,6 +430,11 @@ public final class ReaderActivity extends UserProtectedActivity {
         } catch (NumberFormatException invalid) {
             return new EpubLocator(0, 0d);
         }
+    }
+
+    private static String colorToCss(int color) {
+        return String.format(Locale.US, "#%02X%02X%02X",
+                Color.red(color), Color.green(color), Color.blue(color));
     }
 
     @Override

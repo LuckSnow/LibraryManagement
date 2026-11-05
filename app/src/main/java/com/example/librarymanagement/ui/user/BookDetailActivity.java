@@ -28,6 +28,7 @@ public final class BookDetailActivity extends UserProtectedActivity {
     private boolean favorite;
     private boolean inLibrary;
     private boolean readerEligible;
+    private boolean authorized;
     private String readingStatus;
     private ReadingProgress readingProgress;
 
@@ -49,7 +50,16 @@ public final class BookDetailActivity extends UserProtectedActivity {
 
     @Override
     protected void onUserAuthorized(User user) {
-        loadBook();
+        if (!authorized) {
+            authorized = true;
+            loadBook();
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (authorized) loadBook();
     }
 
     private void loadBook() {

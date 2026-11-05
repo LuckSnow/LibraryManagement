@@ -26,7 +26,9 @@
                 android:max="100" />
             <TextView android:id="@+id/progress_text" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_4"
-                android:textColor="@color/primary_strong" android:textSize="12sp" android:textStyle="bold" />
+                android:textColor="@color/primary_strong"
+                android:textAppearance="@style/TextAppearance.BookNest.Metadata"
+                android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

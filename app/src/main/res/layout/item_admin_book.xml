@@ -14,21 +14,25 @@
             android:id="@+id/book_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textAppearance="@style/TextAppearance.BookNest.BookTitle" />
 
         <TextView
             android:id="@+id/book_author"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_4"
-            android:textAppearance="?attr/textAppearanceBodyMedium" />
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textAppearance="@style/TextAppearance.BookNest.Author" />
 
         <TextView
             android:id="@+id/book_status"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_8"
-            android:textAppearance="?attr/textAppearanceLabelLarge" />
+            android:textAppearance="@style/TextAppearance.BookNest.Badge" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -43,6 +47,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:minHeight="@dimen/minimum_touch_target"
+                android:textSize="@dimen/text_button"
                 android:text="@string/edit" />
 
             <com.google.android.material.button.MaterialButton
@@ -51,16 +56,18 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:minHeight="@dimen/minimum_touch_target" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/delete_button"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:minHeight="@dimen/minimum_touch_target"
-                android:text="@string/delete" />
+                android:textSize="@dimen/text_button" />
         </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/delete_button"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/minimum_touch_target"
+            android:text="@string/delete"
+            android:textColor="@color/status_error"
+            android:textSize="@dimen/text_button" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

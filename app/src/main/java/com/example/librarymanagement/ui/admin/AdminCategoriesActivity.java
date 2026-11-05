@@ -30,6 +30,7 @@ public final class AdminCategoriesActivity extends AdminProtectedActivity
         binding.categoryList.setAdapter(adapter);
         binding.backButton.setOnClickListener(view -> finish());
         binding.addCategoryButton.setOnClickListener(view -> showEditor(null));
+        binding.retryButton.setOnClickListener(view -> loadCategories());
     }
 
     @Override
@@ -38,15 +39,20 @@ public final class AdminCategoriesActivity extends AdminProtectedActivity
     }
 
     private void loadCategories() {
+        binding.errorState.setVisibility(View.GONE);
+        binding.emptyState.setVisibility(View.GONE);
         setLoading(true);
         application().bookRepository().listCategories(result -> {
             if (isFinishing() || isDestroyed()) return;
             setLoading(false);
             if (!result.isSuccess()) {
-                showError(result.error);
+                binding.categoryList.setVisibility(View.GONE);
+                binding.errorMessage.setText(CatalogErrorMessages.forError(result.error));
+                binding.errorState.setVisibility(View.VISIBLE);
                 return;
             }
             adapter.submit(result.value);
+            binding.categoryList.setVisibility(View.VISIBLE);
             binding.emptyState.setVisibility(result.value.isEmpty() ? View.VISIBLE : View.GONE);
         });
     }
@@ -118,5 +124,6 @@ public final class AdminCategoriesActivity extends AdminProtectedActivity
     private void setLoading(boolean loading) {
         binding.progress.setVisibility(loading ? View.VISIBLE : View.GONE);
         binding.addCategoryButton.setEnabled(!loading);
+        if (adapter != null) adapter.setActionsEnabled(!loading);
     }
 }

@@ -21,6 +21,7 @@ final class AdminCategoryAdapter
 
     private final List<Category> items = new ArrayList<>();
     private final Listener listener;
+    private boolean actionsEnabled = true;
 
     AdminCategoryAdapter(Listener listener) {
         this.listener = listener;
@@ -30,6 +31,12 @@ final class AdminCategoryAdapter
         items.clear();
         items.addAll(categories);
         notifyDataSetChanged();
+    }
+
+    void setActionsEnabled(boolean enabled) {
+        if (actionsEnabled == enabled) return;
+        actionsEnabled = enabled;
+        notifyItemRangeChanged(0, items.size());
     }
 
     @NonNull
@@ -61,6 +68,8 @@ final class AdminCategoryAdapter
         void bind(Category category) {
             binding.categoryName.setText(category.name);
             binding.categoryDescription.setText(category.description == null ? "" : category.description);
+            binding.editButton.setEnabled(actionsEnabled);
+            binding.deleteButton.setEnabled(actionsEnabled);
             binding.editButton.setOnClickListener(view -> listener.onEdit(category));
             binding.deleteButton.setOnClickListener(view -> listener.onDelete(category));
         }

@@ -12,7 +12,7 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical">
         <FrameLayout android:id="@+id/book_cover_container" android:layout_width="match_parent"
-            android:layout_height="210dp">
+            android:layout_height="@dimen/book_cover_grid_fallback_height">
             <ImageView android:id="@+id/book_cover" android:layout_width="match_parent"
                 android:layout_height="match_parent" android:contentDescription="@string/book_cover"
                 android:scaleType="centerCrop" />
@@ -31,7 +31,7 @@
                 android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_6"
                 android:background="@drawable/bg_tag_ebook" android:ellipsize="end"
                 android:maxLines="1" android:textColor="@color/primary_strong"
-                android:textSize="11sp" android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.BookNest.Badge" />
             <LinearLayout android:id="@+id/progress_group" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_8"
                 android:gravity="center_vertical" android:orientation="horizontal">
@@ -40,7 +40,7 @@
                     android:layout_height="wrap_content" android:layout_weight="1" android:max="100" />
                 <TextView android:id="@+id/progress_text" android:layout_width="wrap_content"
                     android:layout_height="wrap_content" android:layout_marginStart="@dimen/spacing_6"
-                    android:textColor="@color/text_secondary_light" android:textSize="11sp" />
+                    android:textAppearance="@style/TextAppearance.BookNest.Metadata" />
             </LinearLayout>
             <com.google.android.material.button.MaterialButton android:id="@+id/read_button"
                 android:layout_width="match_parent" android:layout_height="48dp"

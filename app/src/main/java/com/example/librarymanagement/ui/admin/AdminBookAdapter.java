@@ -22,6 +22,7 @@ final class AdminBookAdapter extends RecyclerView.Adapter<AdminBookAdapter.BookV
 
     private final List<Book> items = new ArrayList<>();
     private final Listener listener;
+    private boolean actionsEnabled = true;
 
     AdminBookAdapter(Listener listener) {
         this.listener = listener;
@@ -31,6 +32,12 @@ final class AdminBookAdapter extends RecyclerView.Adapter<AdminBookAdapter.BookV
         items.clear();
         items.addAll(books);
         notifyDataSetChanged();
+    }
+
+    void setActionsEnabled(boolean enabled) {
+        if (actionsEnabled == enabled) return;
+        actionsEnabled = enabled;
+        notifyItemRangeChanged(0, items.size());
     }
 
     @NonNull
@@ -66,6 +73,9 @@ final class AdminBookAdapter extends RecyclerView.Adapter<AdminBookAdapter.BookV
                     ? R.string.book_status_published : R.string.book_status_draft);
             binding.togglePublishedButton.setText(book.published
                     ? R.string.unpublish_book : R.string.publish_book);
+            binding.editButton.setEnabled(actionsEnabled);
+            binding.togglePublishedButton.setEnabled(actionsEnabled);
+            binding.deleteButton.setEnabled(actionsEnabled);
             binding.editButton.setOnClickListener(view -> listener.onEdit(book));
             binding.togglePublishedButton.setOnClickListener(
                     view -> listener.onTogglePublished(book));

@@ -8,7 +8,7 @@
     android:focusable="true"
     app:cardBackgroundColor="@color/surface_card"
     app:cardCornerRadius="@dimen/corner_radius_medium"
-    app:cardElevation="3dp"
+    app:cardElevation="@dimen/card_elevation"
     app:strokeWidth="0dp">
 
     <LinearLayout
@@ -19,7 +19,7 @@
         <FrameLayout
             android:id="@+id/book_cover_container"
             android:layout_width="match_parent"
-            android:layout_height="210dp">
+            android:layout_height="@dimen/book_cover_grid_fallback_height">
 
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/book_cover"
@@ -78,12 +78,12 @@
                 <TextView android:id="@+id/ebook_tag" android:layout_width="wrap_content"
                     android:layout_height="wrap_content" android:background="@drawable/bg_tag_ebook"
                     android:text="@string/tag_ebook" android:textColor="@color/primary_strong"
-                    android:textSize="11sp" android:textStyle="bold" />
+                    android:textAppearance="@style/TextAppearance.BookNest.Badge" />
                 <TextView android:id="@+id/physical_tag" android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_tag_physical" android:text="@string/tag_physical"
-                    android:textColor="@color/physical_tag_text" android:textSize="11sp"
-                    android:textStyle="bold" />
+                    android:textColor="@color/physical_tag_text"
+                    android:textAppearance="@style/TextAppearance.BookNest.Badge" />
             </com.google.android.material.chip.ChipGroup>
         </LinearLayout>
     </LinearLayout>

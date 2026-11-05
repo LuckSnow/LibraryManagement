@@ -53,7 +53,7 @@
     <string name="published_books_value">Sách đã xuất bản\n%1$d</string>
     <string name="draft_books_value">Bản nháp\n%1$d</string>
     <string name="total_categories_value">Tổng số thể loại\n%1$d</string>
-    <string name="dashboard_stats_hint">Số liệu được lấy từ cơ sở dữ liệu trên thiết bị.</string>
+    <string name="admin_quick_actions">Thao tác nhanh</string>
     <string name="manage_books">Quản lý sách</string>
     <string name="manage_categories">Quản lý thể loại</string>
     <string name="add">Thêm</string>

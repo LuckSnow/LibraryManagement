@@ -5,8 +5,10 @@
     android:background="@color/reader_light_background">
 
     <LinearLayout android:id="@+id/reader_toolbar" android:layout_width="0dp"
-        android:layout_height="52dp" android:background="@color/surface_card"
+        android:layout_height="wrap_content" android:minHeight="@dimen/reader_toolbar_height"
+        android:background="@color/surface_card"
         android:elevation="4dp" android:gravity="center_vertical" android:orientation="horizontal"
+        android:paddingTop="@dimen/spacing_2" android:paddingBottom="@dimen/spacing_2"
         android:paddingEnd="@dimen/spacing_16" app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
         <ImageButton android:id="@+id/back_button" android:layout_width="48dp"
@@ -19,7 +21,10 @@
             android:textAppearance="@style/TextAppearance.BookNest.Body" android:textStyle="bold" />
         <TextView android:id="@+id/progress_text" android:layout_width="wrap_content"
             android:layout_height="wrap_content" android:layout_marginStart="@dimen/spacing_8"
-            android:textColor="@color/primary_strong" android:textSize="12sp" android:textStyle="bold" />
+            android:ellipsize="end" android:maxLines="1"
+            android:textColor="@color/primary_strong"
+            android:textAppearance="@style/TextAppearance.BookNest.Metadata"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <WebView android:id="@+id/reader_web_view"
@@ -31,49 +36,84 @@
     <LinearLayout android:id="@+id/reader_bottom_container" android:layout_width="0dp"
         android:layout_height="wrap_content" android:background="@color/surface_card"
         android:elevation="6dp" android:orientation="vertical"
+        android:paddingTop="@dimen/spacing_4"
         app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
         <LinearLayout android:id="@+id/chapter_controls" android:layout_width="match_parent"
-            android:layout_height="44dp" android:gravity="center" android:orientation="horizontal"
+            android:layout_height="wrap_content" android:minHeight="@dimen/minimum_touch_target"
+            android:gravity="center" android:orientation="horizontal"
             android:paddingStart="@dimen/spacing_8" android:paddingEnd="@dimen/spacing_8">
             <com.google.android.material.button.MaterialButton android:id="@+id/previous_chapter_button"
                 style="@style/Widget.Material3.Button.TextButton" android:layout_width="0dp"
-                android:layout_height="44dp" android:layout_weight="1"
-                android:text="@string/reader_previous_chapter" android:textSize="@dimen/text_button" />
+                android:layout_height="wrap_content" android:layout_weight="1"
+                android:ellipsize="end" android:maxLines="1" android:minHeight="@dimen/minimum_touch_target"
+                android:minWidth="0dp" android:paddingStart="@dimen/spacing_2"
+                android:paddingEnd="@dimen/spacing_2" android:text="@string/reader_previous_chapter"
+                android:textSize="@dimen/text_reader_control" android:insetBottom="0dp" android:insetTop="0dp" />
             <com.google.android.material.button.MaterialButton android:id="@+id/toc_button"
                 style="@style/Widget.Material3.Button.TextButton" android:layout_width="0dp"
-                android:layout_height="44dp" android:layout_weight="1"
-                android:text="@string/reader_toc" android:textSize="@dimen/text_button" />
+                android:layout_height="wrap_content" android:layout_weight="1"
+                android:ellipsize="end" android:maxLines="1" android:minHeight="@dimen/minimum_touch_target"
+                android:minWidth="0dp" android:paddingStart="@dimen/spacing_2"
+                android:paddingEnd="@dimen/spacing_2" android:text="@string/reader_toc"
+                android:textSize="@dimen/text_reader_control" android:insetBottom="0dp" android:insetTop="0dp" />
             <com.google.android.material.button.MaterialButton android:id="@+id/next_chapter_button"
                 style="@style/Widget.Material3.Button.TextButton" android:layout_width="0dp"
-                android:layout_height="44dp" android:layout_weight="1"
-                android:text="@string/reader_next_chapter" android:textSize="@dimen/text_button" />
+                android:layout_height="wrap_content" android:layout_weight="1"
+                android:ellipsize="end" android:maxLines="1" android:minHeight="@dimen/minimum_touch_target"
+                android:minWidth="0dp" android:paddingStart="@dimen/spacing_2"
+                android:paddingEnd="@dimen/spacing_2" android:text="@string/reader_next_chapter"
+                android:textSize="@dimen/text_reader_control" android:insetBottom="0dp" android:insetTop="0dp" />
         </LinearLayout>
+
+        <View
+            android:id="@+id/controls_divider"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginStart="@dimen/spacing_12"
+            android:layout_marginTop="@dimen/spacing_4"
+            android:layout_marginEnd="@dimen/spacing_12"
+            android:layout_marginBottom="@dimen/spacing_4"
+            android:background="@color/border_light"
+            android:importantForAccessibility="no" />
+
         <LinearLayout android:id="@+id/reader_controls" android:layout_width="match_parent"
-            android:layout_height="48dp" android:gravity="center" android:orientation="horizontal"
-            android:paddingStart="@dimen/spacing_8" android:paddingEnd="@dimen/spacing_8">
+            android:layout_height="wrap_content" android:minHeight="@dimen/minimum_touch_target"
+            android:gravity="center" android:orientation="horizontal"
+            android:paddingStart="@dimen/spacing_8" android:paddingEnd="@dimen/spacing_8"
+            android:paddingBottom="@dimen/spacing_4">
             <com.google.android.material.button.MaterialButton android:id="@+id/decrease_font_button"
                 style="@style/Widget.Material3.Button.TextButton" android:layout_width="0dp"
-                android:layout_height="44dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:layout_weight="0.75"
                 android:contentDescription="@string/decrease_font_size" android:text="@string/font_smaller"
-                android:textSize="@dimen/text_button" />
-            <TextView android:id="@+id/font_size_text" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:gravity="center" android:minWidth="56dp"
-                android:textColor="@color/text_secondary_light" android:textSize="12sp"
+                android:maxLines="1" android:minHeight="@dimen/minimum_touch_target" android:minWidth="0dp"
+                android:paddingStart="@dimen/spacing_2" android:paddingEnd="@dimen/spacing_2"
+                android:textSize="@dimen/text_reader_control" android:insetBottom="0dp" android:insetTop="0dp" />
+            <TextView android:id="@+id/font_size_text" android:layout_width="0dp"
+                android:layout_height="wrap_content" android:layout_weight="1"
+                android:ellipsize="end" android:gravity="center" android:maxLines="1"
+                android:minHeight="@dimen/minimum_touch_target" android:minWidth="64dp"
+                android:textColor="@color/text_secondary_light"
+                android:textAppearance="@style/TextAppearance.BookNest.Metadata"
                 android:textStyle="bold" />
             <com.google.android.material.button.MaterialButton android:id="@+id/increase_font_button"
                 style="@style/Widget.Material3.Button.TextButton" android:layout_width="0dp"
-                android:layout_height="44dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:layout_weight="0.75"
                 android:contentDescription="@string/increase_font_size" android:text="@string/font_larger"
-                android:textSize="@dimen/text_button" />
+                android:maxLines="1" android:minHeight="@dimen/minimum_touch_target" android:minWidth="0dp"
+                android:paddingStart="@dimen/spacing_2" android:paddingEnd="@dimen/spacing_2"
+                android:textSize="@dimen/text_reader_control" android:insetBottom="0dp" android:insetTop="0dp" />
             <com.google.android.material.button.MaterialButton android:id="@+id/theme_button"
                 style="@style/Widget.Material3.Button.TextButton" android:layout_width="0dp"
-                android:layout_height="44dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:layout_weight="1.5"
                 android:contentDescription="@string/change_reading_theme"
-                android:textSize="@dimen/text_button" />
+                android:ellipsize="end" android:maxLines="1" android:minHeight="@dimen/minimum_touch_target"
+                android:minWidth="0dp" android:paddingStart="@dimen/spacing_2"
+                android:paddingEnd="@dimen/spacing_2" android:textSize="@dimen/text_reader_control"
+                android:insetBottom="0dp" android:insetTop="0dp" />
         </LinearLayout>
         <View android:id="@+id/navigation_bar_inset" android:layout_width="match_parent"
-            android:layout_height="0dp" />
+            android:layout_height="0dp" android:importantForAccessibility="no" />
     </LinearLayout>
 
     <com.google.android.material.progressindicator.CircularProgressIndicator android:id="@+id/loading"
@@ -84,7 +124,8 @@
 
     <LinearLayout android:id="@+id/error_state" android:layout_width="0dp"
         android:layout_height="wrap_content" android:layout_margin="@dimen/spacing_24"
-        android:gravity="center" android:orientation="vertical" android:padding="@dimen/spacing_24"
+        android:background="@color/surface_card" android:gravity="center"
+        android:orientation="vertical" android:padding="@dimen/spacing_24"
         android:visibility="gone" app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">

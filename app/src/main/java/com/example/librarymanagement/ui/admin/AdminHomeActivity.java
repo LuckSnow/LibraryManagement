@@ -3,7 +3,6 @@ package com.example.librarymanagement.ui.admin;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Toast;
 
 import com.example.librarymanagement.R;
 import com.example.librarymanagement.data.local.model.User;
@@ -28,6 +27,7 @@ public final class AdminHomeActivity extends AdminProtectedActivity {
         binding.manageCategoriesButton.setOnClickListener(view ->
                 startActivity(new Intent(this, AdminCategoriesActivity.class)));
         binding.logoutButton.setOnClickListener(view -> confirmLogout());
+        binding.retryButton.setOnClickListener(view -> loadDashboard());
     }
 
     @Override
@@ -37,22 +37,27 @@ public final class AdminHomeActivity extends AdminProtectedActivity {
     }
 
     private void loadDashboard() {
+        binding.errorState.setVisibility(View.GONE);
         setLoading(true);
         application().bookRepository().getDashboard(result -> {
             if (isFinishing() || isDestroyed()) return;
             setLoading(false);
             if (!result.isSuccess()) {
-                Toast.makeText(this, CatalogErrorMessages.forError(result.error),
-                        Toast.LENGTH_LONG).show();
+                binding.errorMessage.setText(CatalogErrorMessages.forError(result.error));
+                binding.errorState.setVisibility(View.VISIBLE);
                 return;
             }
-            binding.totalBooksValue.setText(getString(
+            binding.totalBooksValue.setText(String.valueOf(result.value.totalBooks));
+            binding.publishedBooksValue.setText(String.valueOf(result.value.publishedBooks));
+            binding.draftBooksValue.setText(String.valueOf(result.value.draftBooks));
+            binding.totalCategoriesValue.setText(String.valueOf(result.value.totalCategories));
+            binding.totalBooksValue.setContentDescription(getString(
                     R.string.total_books_value, result.value.totalBooks));
-            binding.publishedBooksValue.setText(getString(
+            binding.publishedBooksValue.setContentDescription(getString(
                     R.string.published_books_value, result.value.publishedBooks));
-            binding.draftBooksValue.setText(getString(
+            binding.draftBooksValue.setContentDescription(getString(
                     R.string.draft_books_value, result.value.draftBooks));
-            binding.totalCategoriesValue.setText(getString(
+            binding.totalCategoriesValue.setContentDescription(getString(
                     R.string.total_categories_value, result.value.totalCategories));
         });
     }

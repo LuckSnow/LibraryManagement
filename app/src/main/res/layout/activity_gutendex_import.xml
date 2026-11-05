@@ -4,15 +4,15 @@
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/background_cream"
     android:padding="@dimen/spacing_16">
 
-    <com.google.android.material.button.MaterialButton
+    <androidx.appcompat.widget.AppCompatImageButton
         android:id="@+id/back_button"
-        style="@style/Widget.Material3.Button.TextButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:minHeight="@dimen/minimum_touch_target"
-        android:text="@string/back"
+        style="@style/Widget.BookNest.IconButton"
+        android:contentDescription="@string/back"
+        android:src="@drawable/ic_arrow_back_24"
+        app:tint="@color/text_primary_light"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -20,8 +20,9 @@
         android:id="@+id/screen_title"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:maxLines="2"
+        android:ellipsize="end"
         android:gravity="center"
+        android:maxLines="1"
         android:text="@string/import_from_gutendex"
         android:textAppearance="@style/TextAppearance.BookNest.SectionTitle"
         app:layout_constraintEnd_toEndOf="parent"
@@ -79,10 +80,13 @@
 
     <LinearLayout
         android:id="@+id/error_state"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/spacing_16"
+        android:background="@color/surface_card"
         android:gravity="center"
         android:orientation="vertical"
+        android:padding="@dimen/spacing_16"
         android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@id/page_controls"
         app:layout_constraintEnd_toEndOf="parent"
@@ -94,7 +98,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:textAppearance="?attr/textAppearanceBodyLarge" />
+            android:textAppearance="@style/TextAppearance.BookNest.Body" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/retry_button"
