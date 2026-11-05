@@ -10,9 +10,9 @@
 - AT-07: Admin unpublishes title; User cannot discover/read it; Admin can still manage it.
 
 ## Reader and API
-- AT-08: Gutendex search handles empty result, slow network, error, pagination, book detail lookup, unsupported formats and duplicate Gutenberg ID import.
+- AT-08: Gutendex search handles empty result, slow network, error, pagination, book detail lookup, missing/invalid EPUB and duplicate Gutenberg ID import; TXT/HTML-only titles cannot be imported as readable ebooks.
 - AT-09: Book without approved rights/supported format is shown as metadata-only; Read disabled with Vietnamese explanation.
-- AT-10: Eligible book in library can open reader; progress resumes for same user, not another user.
+- AT-10: Eligible EPUB book in library downloads into private cache, follows spine/TOC, renders packaged CSS/images and resumes its EPUB locator for the same user, not another user. Legacy `char:` progress is preserved but not falsely mapped to EPUB.
 - AT-11: Offline: imported metadata, favorites and library still visible; remote content without cache is honestly unavailable.
 
 ## Data and security

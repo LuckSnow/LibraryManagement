@@ -300,10 +300,7 @@ public final class BookRepository {
     }
 
     private static String mimeTypeForFormat(String format) {
-        if (ReaderEligibility.FORMAT_HTML.equals(format)) return "text/html";
-        if (ReaderEligibility.FORMAT_TEXT.equals(format)) {
-            return "text/plain; charset=utf-8";
-        }
+        if (ReaderEligibility.FORMAT_EPUB.equals(format)) return "application/epub+zip";
         return null;
     }
 

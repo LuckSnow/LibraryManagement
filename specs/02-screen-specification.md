@@ -31,7 +31,7 @@ All visible text below is **Vietnamese**; English names are implementation ident
 ## User secondary screens
 - `BookDetailActivity`: cover, title, author, description, categories, publication/reading status; actions **Yêu thích**, **Thêm vào thư viện**, **Đọc sách** when eligible.
 - `MyLibraryActivity`: list only current user's saved books, reading statuses, remove and resume actions.
-- `ReaderActivity`: safely render supported plain text/HTML, font-size control, dark/light background, progress persistence, return navigation.
+- `ReaderActivity`: download/validate/cache EPUB, render its spine XHTML with packaged CSS/images, provide previous/next chapter and table-of-contents navigation, font-size control, dark/light background, progress persistence and return navigation.
 
 ## UX rules
 - No Admin controls in User navigation. Admin and User cannot navigate into the other's screens via back stack after logout; clear navigation task on role switch.

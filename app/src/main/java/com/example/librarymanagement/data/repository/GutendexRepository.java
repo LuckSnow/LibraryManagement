@@ -17,6 +17,7 @@ import com.example.librarymanagement.util.ResultCallback;
 import java.io.IOException;
 import java.io.InterruptedIOException;
 import java.net.ConnectException;
+import java.net.URI;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
@@ -79,6 +80,12 @@ public final class GutendexRepository {
                         result = Result.failure(GutendexError.INVALID_RESPONSE);
                     } else {
                         GutendexSearchResponse body = response.body();
+                        for (GutendexBookDto book : body.results) {
+                            if (book != null && book.id > 0L) {
+                                migrateLegacySourceIfEligible(
+                                        books.findByGutendexId(book.id), book);
+                            }
+                        }
                         result = Result.success(new SearchPage(
                                 body.results, requestedPage, body.count,
                                 body.previous != null, body.next != null));
@@ -121,8 +128,10 @@ public final class GutendexRepository {
                         result = Result.failure(GutendexError.INVALID_RESPONSE);
                     } else {
                         GutendexBookDto book = response.body();
+                        Book existing = books.findByGutendexId(book.id);
+                        migrateLegacySourceIfEligible(existing, book);
                         result = Result.success(new PreviewData(
-                                book, books.findByGutendexId(book.id) != null));
+                                book, existing != null));
                     }
                 } catch (MalformedJsonException malformedJson) {
                     logFailure("preview", malformedJson, GutendexError.PARSE_ERROR);
@@ -194,17 +203,21 @@ public final class GutendexRepository {
 
     public static EbookSource selectReadableSource(GutendexBookDto book) {
         if (book == null || book.formats == null) return null;
-        EbookSource text = firstMatching(book.formats, "text/plain",
-                ReaderEligibility.FORMAT_TEXT);
-        if (text != null) return text;
-        return firstMatching(book.formats, "text/html", ReaderEligibility.FORMAT_HTML);
+        for (Map.Entry<String, String> entry : book.formats.entrySet()) {
+            if (normalizedMime(entry.getKey()).equals("application/epub+zip")
+                    && isTrustedGutenbergUrl(entry.getValue())) {
+                return new EbookSource(ReaderEligibility.FORMAT_EPUB,
+                        entry.getKey(), entry.getValue());
+            }
+        }
+        return null;
     }
 
     public static boolean hasEpub(GutendexBookDto book) {
         if (book == null || book.formats == null) return false;
         for (Map.Entry<String, String> entry : book.formats.entrySet()) {
-            if (normalizedMime(entry.getKey()).startsWith("application/epub+zip")
-                    && isUsableUrl(entry.getValue(), false)) return true;
+            if (normalizedMime(entry.getKey()).equals("application/epub+zip")
+                    && entry.getValue() != null && !entry.getValue().trim().isEmpty()) return true;
         }
         return false;
     }
@@ -213,7 +226,7 @@ public final class GutendexRepository {
         if (book == null || book.formats == null) return null;
         for (Map.Entry<String, String> entry : book.formats.entrySet()) {
             if (normalizedMime(entry.getKey()).startsWith("image/")
-                    && isUsableUrl(entry.getValue(), false)) return entry.getValue();
+                    && isUsableUrl(entry.getValue())) return entry.getValue();
         }
         return null;
     }
@@ -242,45 +255,38 @@ public final class GutendexRepository {
         return output.toString();
     }
 
-    private static EbookSource firstMatching(Map<String, String> formats,
-                                              String mimePrefix, String format) {
-        List<Map.Entry<String, String>> candidates = new ArrayList<>(formats.entrySet());
-        candidates.sort((left, right) -> scoreMime(right.getKey()) - scoreMime(left.getKey()));
-        for (Map.Entry<String, String> entry : candidates) {
-            String mime = normalizedMime(entry.getKey());
-            if (mime.startsWith(mimePrefix) && hasSupportedCharset(mime)
-                    && isUsableUrl(entry.getValue(), true)) {
-                return new EbookSource(format, entry.getKey(), entry.getValue());
-            }
-        }
-        return null;
+    private static boolean isUsableUrl(String value) {
+        return ReaderEligibility.isSafeHttpsUrl(value);
     }
 
-    private static int scoreMime(String value) {
-        String mime = normalizedMime(value);
-        if (mime.contains("charset=utf-8") || mime.contains("charset=utf8")) return 2;
-        if (!mime.contains("charset=")) return 1;
-        return 0;
-    }
-
-    private static boolean hasSupportedCharset(String mime) {
-        int marker = mime.indexOf("charset=");
-        if (marker < 0) return true;
-        String charset = mime.substring(marker + 8).replace("\"", "").trim();
-        int separator = charset.indexOf(';');
-        if (separator >= 0) charset = charset.substring(0, separator).trim();
-        return "utf-8".equals(charset) || "utf8".equals(charset)
-                || "us-ascii".equals(charset) || "ascii".equals(charset);
-    }
-
-    private static boolean isUsableUrl(String value, boolean rejectZip) {
+    private static boolean isTrustedGutenbergUrl(String value) {
         if (!ReaderEligibility.isSafeHttpsUrl(value)) return false;
-        String normalized = value.toLowerCase(Locale.ROOT);
-        return !rejectZip || !(normalized.endsWith(".zip") || normalized.contains(".zip?"));
+        try {
+            String host = URI.create(value.trim()).getHost();
+            if (host == null) return false;
+            String normalized = host.toLowerCase(Locale.ROOT);
+            return normalized.equals("gutenberg.org")
+                    || normalized.endsWith(".gutenberg.org");
+        } catch (IllegalArgumentException invalid) {
+            return false;
+        }
     }
 
     private static String normalizedMime(String value) {
         return value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private void migrateLegacySourceIfEligible(Book existing, GutendexBookDto source) {
+        if (existing == null || existing.gutendexId == null
+                || existing.gutendexId != source.id
+                || ReaderEligibility.FORMAT_EPUB.equalsIgnoreCase(existing.readFormat)
+                || !Boolean.FALSE.equals(source.copyright)) {
+            return;
+        }
+        EbookSource epub = selectReadableSource(source);
+        if (epub == null) return;
+        books.updateLegacyGutendexEpubSource(existing.id, source.id,
+                epub.url, epub.mimeType, System.currentTimeMillis());
     }
 
     private <T> void requireAdmin(Runnable authorized,
@@ -424,7 +430,7 @@ public final class GutendexRepository {
             this.alreadyImported = alreadyImported;
             if (alreadyImported) {
                 blockReason = PreviewBlockReason.ALREADY_IMPORTED;
-            } else if (ebookSource == null && hasRecognizedEbook(book)) {
+            } else if (ebookSource == null && hasEpub(book)) {
                 blockReason = PreviewBlockReason.UNSUPPORTED_FORMAT;
             } else if (ebookSource == null) {
                 blockReason = PreviewBlockReason.MISSING_EBOOK;
@@ -435,20 +441,6 @@ public final class GutendexRepository {
             }
             importable = blockReason == null;
         }
-    }
-
-    private static boolean hasRecognizedEbook(GutendexBookDto book) {
-        if (book == null || book.formats == null) return false;
-        for (Map.Entry<String, String> entry : book.formats.entrySet()) {
-            String mime = normalizedMime(entry.getKey());
-            if ((mime.startsWith("text/html") || mime.startsWith("text/plain")
-                    || mime.startsWith("application/epub+zip")
-                    || mime.startsWith("application/pdf"))
-                    && entry.getValue() != null && !entry.getValue().trim().isEmpty()) {
-                return true;
-            }
-        }
-        return false;
     }
 
     public enum PreviewBlockReason {

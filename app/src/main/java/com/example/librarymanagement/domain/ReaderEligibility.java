@@ -6,8 +6,7 @@ import java.net.URI;
 import java.util.Locale;
 
 public final class ReaderEligibility {
-    public static final String FORMAT_TEXT = "TXT";
-    public static final String FORMAT_HTML = "HTML";
+    public static final String FORMAT_EPUB = "EPUB";
 
     private ReaderEligibility() {
     }
@@ -17,6 +16,7 @@ public final class ReaderEligibility {
         if (!book.hasEbook || !book.readable) return DenialReason.NOT_ENABLED;
         if (!"APPROVED".equals(book.rightsStatus)) return DenialReason.RIGHTS_NOT_APPROVED;
         if (!isSupportedFormat(book.readFormat)) return DenialReason.UNSUPPORTED_FORMAT;
+        if (!isSupportedMimeType(book.readMimeType)) return DenialReason.UNSUPPORTED_FORMAT;
         if (!isSafeHttpsUrl(book.readUrl)) return DenialReason.INVALID_URL;
         return null;
     }
@@ -28,7 +28,7 @@ public final class ReaderEligibility {
     public static boolean isSupportedFormat(String format) {
         if (format == null) return false;
         String normalized = format.trim().toUpperCase(Locale.ROOT);
-        return FORMAT_TEXT.equals(normalized) || FORMAT_HTML.equals(normalized);
+        return FORMAT_EPUB.equals(normalized);
     }
 
     public static boolean isSafeHttpsUrl(String value) {
@@ -53,6 +53,11 @@ public final class ReaderEligibility {
         } catch (IllegalArgumentException invalidUrl) {
             return false;
         }
+    }
+
+    public static boolean isSupportedMimeType(String value) {
+        return value != null && value.trim().toLowerCase(Locale.ROOT)
+                .equals("application/epub+zip");
     }
 
     private static boolean isPrivateAddress(String host) {

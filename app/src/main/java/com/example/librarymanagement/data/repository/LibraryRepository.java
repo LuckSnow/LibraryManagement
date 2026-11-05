@@ -168,7 +168,7 @@ public final class LibraryRepository {
     public void saveReadingProgress(long bookId, String locator, double percent,
                                     ResultCallback<ReadingProgress, LibraryError> callback) {
         executeUser(user -> {
-            if (locator == null || !locator.matches("char:[0-9]+")
+            if (!isValidLocator(locator)
                     || !Double.isFinite(percent) || percent < 0 || percent > 100) {
                 return Result.failure(LibraryError.INVALID_PROGRESS);
             }
@@ -184,6 +184,18 @@ public final class LibraryRepository {
                     percent >= 99.5 ? STATUS_FINISHED : STATUS_READING);
             return Result.success(value);
         }, callback);
+    }
+
+    private static boolean isValidLocator(String locator) {
+        if (locator == null) return false;
+        if (locator.matches("char:[0-9]+")) return true;
+        if (!locator.matches("epub:[0-9]+:[0-9]+(?:\\.[0-9]+)?")) return false;
+        try {
+            double ratio = Double.parseDouble(locator.substring(locator.lastIndexOf(':') + 1));
+            return Double.isFinite(ratio) && ratio >= 0d && ratio <= 1d;
+        } catch (NumberFormatException invalid) {
+            return false;
+        }
     }
 
     private <T> void executeUser(UserOperation<T> operation,

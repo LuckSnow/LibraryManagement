@@ -19,14 +19,14 @@
 
 ## Phase 4 — Gutendex integration
 - Retrofit DTOs, search, paging, Gutenberg detail lookup, cover/format parsing, error handling, rights confirmation and duplicate-safe import.
-- Acceptance: import only a supported HTML/TXT public-domain source as a readable unpublished draft with unique `gutendex_id`; failed network retains all local and preserved Open Library data.
+- Acceptance: import only a Gutendex-provided EPUB public-domain source as a readable unpublished draft with unique `gutendex_id`; failed network retains all local and preserved Open Library data.
 
 ## Phase 5 — User discovery and favorites
 - Four-tab shell, Home, Discover, search/filter/sort/grid-list, detail, favorites.
 - Acceptance: only published books; favorites isolated by user.
 
 ## Phase 6 — Library and reader
-- Personal library, status, reader eligibility, safe text/HTML reading, font size, theme and progress.
+- Personal library, status, EPUB eligibility, validated private-cache download, spine/TOC reading, font size, theme and EPUB progress.
 - Acceptance: metadata-only titles cannot open reader; progress restored per user/book.
 
 ## Phase 7 — Polish and regression

@@ -59,6 +59,24 @@ public final class BookDao {
                 "books", values, "id = ?", new String[]{String.valueOf(book.id)}) == 1;
     }
 
+    public boolean updateLegacyGutendexEpubSource(long bookId, long gutendexId,
+                                                   String url, String mimeType,
+                                                   long updatedAt) {
+        ContentValues values = new ContentValues();
+        values.put("has_ebook", 1);
+        values.put("read_format", "EPUB");
+        values.put("read_url", url);
+        values.put("read_mime_type", mimeType);
+        values.put("rights_status", "APPROVED");
+        values.put("is_readable", 1);
+        values.put("updated_at", updatedAt);
+        return databaseHelper.getWritableDatabase().update(
+                "books", values,
+                "id = ? AND gutendex_id = ? AND UPPER(read_format) IN (?, ?)",
+                new String[]{String.valueOf(bookId), String.valueOf(gutendexId),
+                        "TXT", "HTML"}) == 1;
+    }
+
     public boolean deleteBook(long id) {
         return databaseHelper.getWritableDatabase().delete(
                 "books", "id = ?", new String[]{String.valueOf(id)}) == 1;

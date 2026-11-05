@@ -8,10 +8,10 @@
 
 ## Catalog
 - BR-05: Only ADMIN imports Gutendex metadata/full text and edits catalog.
-- BR-06: Gutendex import requires a supported non-ZIP HTML/TXT HTTPS source, `copyright=false`, and explicit Admin rights confirmation. Import produces `is_published=0`, `is_readable=1`, `rights_status=APPROVED`, `has_ebook=1`; repeated `gutendex_id` is rejected. Existing Open Library records remain unchanged.
+- BR-06: Gutendex import requires an `application/epub+zip` HTTPS source returned by the API, `copyright=false`, and explicit Admin rights confirmation. Import produces `is_published=0`, `is_readable=1`, `rights_status=APPROVED`, `has_ebook=1`; repeated `gutendex_id` is rejected. Existing Open Library records remain unchanged.
 - BR-07: Publishing is an explicit Admin action. Only published books are returned to USER queries, including joins for favorites and personal library.
 - BR-08: `is_published` and `is_readable` are independent. A published book can be metadata-only.
-- BR-09: `is_readable=1` requires `rights_status=APPROVED`, supported format and a validated legal full-text URL. Gutendex API URLs, images, ZIP files and unsupported EPUB files are never stored as Reader content URLs.
+- BR-09: `is_readable=1` requires `rights_status=APPROVED`, EPUB format and a validated legal full-text HTTPS URL. Gutendex API URLs, images, metadata pages, TXT, HTML and generic ZIP files are never stored as Reader content URLs.
 - BR-10: User cannot create, edit, delete, publish or unpublish shared books. Remove-from-library changes only user's membership.
 - BR-10A: `has_ebook` and `has_physical` describe confirmed available editions only. Gutendex import enables Ebook only after selecting a supported full-text source; `has_ebook` alone does not make other books readable.
 

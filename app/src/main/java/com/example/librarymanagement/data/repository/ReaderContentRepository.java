@@ -1,5 +1,7 @@
 package com.example.librarymanagement.data.repository;
 
+import android.content.Context;
+import android.net.Uri;
 import android.util.Log;
 
 import com.example.librarymanagement.data.local.model.Book;
@@ -9,6 +11,9 @@ import com.example.librarymanagement.util.Result;
 import com.example.librarymanagement.util.ResultCallback;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.ConnectException;
@@ -19,115 +24,128 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.UnknownHostException;
-import java.nio.ByteBuffer;
-import java.nio.charset.CharacterCodingException;
-import java.nio.charset.CodingErrorAction;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 import javax.net.ssl.SSLException;
+
+import io.documentnode.epub4j.domain.Resource;
+import io.documentnode.epub4j.domain.TOCReference;
+import io.documentnode.epub4j.epub.EpubReader;
 
 public final class ReaderContentRepository {
     public static final String LOG_TAG = "BOOKNEST_READER";
     private static final int CONNECT_TIMEOUT_MS = 15_000;
     private static final int READ_TIMEOUT_MS = 30_000;
-    private static final int MAX_CONTENT_BYTES = 3 * 1024 * 1024;
+    private static final long MAX_EPUB_BYTES = 64L * 1024L * 1024L;
+    private static final long MAX_UNCOMPRESSED_BYTES = 128L * 1024L * 1024L;
+    private static final long MAX_ENTRY_BYTES = 32L * 1024L * 1024L;
     private static final int MAX_REDIRECTS = 5;
 
+    private final File cacheDirectory;
     private final AppExecutors executors;
 
-    public ReaderContentRepository(AppExecutors executors) {
+    public ReaderContentRepository(Context context, AppExecutors executors) {
+        cacheDirectory = new File(context.getApplicationContext().getCacheDir(), "epub");
         this.executors = executors;
     }
 
-    public void load(Book book, ResultCallback<ContentDocument, ContentError> callback) {
+    public void load(Book book, ResultCallback<EpubDocument, ContentError> callback) {
         executors.networkIo().execute(() -> {
-            Result<ContentDocument, ContentError> result;
+            Result<EpubDocument, ContentError> result;
             try {
-                result = Result.success(download(book));
+                result = Result.success(loadEpub(book));
             } catch (ReaderContentException failure) {
+                logFailure(failure.error, failure);
                 result = Result.failure(failure.error);
-            } catch (UnknownHostException dnsFailure) {
-                logFailure(ContentError.DNS, dnsFailure);
+            } catch (UnknownHostException failure) {
+                logFailure(ContentError.DNS, failure);
                 result = Result.failure(ContentError.DNS);
-            } catch (SSLException sslFailure) {
-                logFailure(ContentError.SSL, sslFailure);
+            } catch (SSLException failure) {
+                logFailure(ContentError.SSL, failure);
                 result = Result.failure(ContentError.SSL);
-            } catch (ConnectException connectionFailure) {
-                logFailure(ContentError.CONNECTION, connectionFailure);
+            } catch (ConnectException failure) {
+                logFailure(ContentError.CONNECTION, failure);
                 result = Result.failure(ContentError.CONNECTION);
-            } catch (SocketTimeoutException timeout) {
-                logFailure(ContentError.READ_TIMEOUT, timeout);
+            } catch (SocketTimeoutException failure) {
+                logFailure(ContentError.READ_TIMEOUT, failure);
                 result = Result.failure(ContentError.READ_TIMEOUT);
-            } catch (IOException networkFailure) {
-                logFailure(ContentError.NETWORK, networkFailure);
+            } catch (IOException failure) {
+                logFailure(ContentError.NETWORK, failure);
                 result = Result.failure(ContentError.NETWORK);
-            } catch (RuntimeException invalidResponse) {
-                logFailure(ContentError.INVALID_RESPONSE, invalidResponse);
-                result = Result.failure(ContentError.INVALID_RESPONSE);
+            } catch (RuntimeException failure) {
+                logFailure(ContentError.INVALID_EPUB, failure);
+                result = Result.failure(ContentError.INVALID_EPUB);
             }
-            Result<ContentDocument, ContentError> delivered = result;
+            Result<EpubDocument, ContentError> delivered = result;
             executors.mainThread().execute(() -> callback.onResult(delivered));
         });
     }
 
-    private static ContentDocument download(Book book)
-            throws IOException, ReaderContentException {
-        if (book == null || !ReaderEligibility.isSafeHttpsUrl(book.readUrl)
-                || !ReaderEligibility.isSupportedFormat(book.readFormat)) {
-            ReaderContentException failure = new ReaderContentException(ContentError.INVALID_URL);
-            logFailure(failure.error, failure);
-            throw failure;
-        }
-        List<SourceCandidate> candidates = sourceCandidates(book);
-        ReaderContentException lastContentFailure = null;
-        for (int index = 0; index < candidates.size(); index++) {
-            SourceCandidate candidate = candidates.get(index);
-            try {
-                return downloadCandidate(candidate, book.gutendexId);
-            } catch (ReaderContentException failure) {
-                lastContentFailure = failure;
-                logFailure(failure.error, failure);
-                if (index + 1 >= candidates.size() || !allowsTextFallback(failure.error)) {
-                    throw failure;
-                }
-                Log.w(LOG_TAG, "fallback format=TXT gutenbergId=" + book.gutendexId);
-            }
-        }
-        throw lastContentFailure == null
-                ? new ReaderContentException(ContentError.INVALID_RESPONSE)
-                : lastContentFailure;
-    }
-
-    private static List<SourceCandidate> sourceCandidates(Book book) {
-        List<SourceCandidate> candidates = new ArrayList<>();
-        candidates.add(new SourceCandidate(book.readUrl, book.readFormat, book.readMimeType));
-        if (book.gutendexId != null && book.gutendexId > 0L
-                && !ReaderEligibility.FORMAT_TEXT.equalsIgnoreCase(book.readFormat)) {
-            String textUrl = "https://www.gutenberg.org/ebooks/"
-                    + book.gutendexId + ".txt.utf-8";
-            candidates.add(new SourceCandidate(textUrl, ReaderEligibility.FORMAT_TEXT,
-                    "text/plain; charset=utf-8"));
-        }
-        return candidates;
-    }
-
-    private static ContentDocument downloadCandidate(SourceCandidate source, Long gutenbergId)
-            throws IOException, ReaderContentException {
-        if (!ReaderEligibility.isSafeHttpsUrl(source.url)
-                || !ReaderEligibility.isSupportedFormat(source.format)) {
+    private EpubDocument loadEpub(Book book) throws IOException, ReaderContentException {
+        if (book == null || !ReaderEligibility.FORMAT_EPUB.equalsIgnoreCase(book.readFormat)
+                || !ReaderEligibility.isSupportedMimeType(book.readMimeType)
+                || !ReaderEligibility.isSafeHttpsUrl(book.readUrl)
+                || (book.gutendexId != null && !hasGutenbergHost(book.readUrl))) {
             throw new ReaderContentException(ContentError.INVALID_URL);
         }
-        URI current = URI.create(source.url);
-        Set<String> visitedUrls = new HashSet<>();
-        visitedUrls.add(redirectKey(current));
-        int redirectCount = 0;
-        Log.i(LOG_TAG, "load format=" + source.format + " mime=" + safeMime(source.mimeType)
-                + " host=" + current.getHost());
+        if (!cacheDirectory.exists() && !cacheDirectory.mkdirs()) {
+            throw new ReaderContentException(ContentError.CACHE_ERROR);
+        }
+        File cached = new File(cacheDirectory, "book-" + book.id + ".epub");
+        if (cached.isFile()) {
+            try {
+                validateEpub(cached);
+                return parseEpub(cached);
+            } catch (IOException | ReaderContentException invalidCache) {
+                if (!cached.delete()) Log.w(LOG_TAG, "cache delete failed bookId=" + book.id);
+            }
+        }
+        File partial = new File(cacheDirectory, "book-" + book.id + ".epub.part");
+        if (partial.exists() && !partial.delete()) {
+            throw new ReaderContentException(ContentError.CACHE_ERROR);
+        }
+        try {
+            download(book.readUrl, book.gutendexId, partial);
+            validateEpub(partial);
+            if (cached.exists() && !cached.delete()) {
+                throw new ReaderContentException(ContentError.CACHE_ERROR);
+            }
+            if (!partial.renameTo(cached)) {
+                throw new ReaderContentException(ContentError.CACHE_ERROR);
+            }
+            try {
+                return parseEpub(cached);
+            } catch (IOException | ReaderContentException invalidEpub) {
+                if (!cached.delete()) Log.w(LOG_TAG, "invalid cache delete failed bookId=" + book.id);
+                throw invalidEpub;
+            }
+        } finally {
+            if (partial.exists() && !partial.delete()) {
+                Log.w(LOG_TAG, "partial cache delete failed bookId=" + book.id);
+            }
+        }
+    }
+
+    private static void download(String sourceUrl, Long gutenbergId, File destination)
+            throws IOException, ReaderContentException {
+        URI current;
+        try {
+            current = URI.create(sourceUrl);
+        } catch (IllegalArgumentException invalid) {
+            throw new ReaderContentException(ContentError.INVALID_URL, invalid);
+        }
+        Set<String> visited = new HashSet<>();
+        visited.add(current.normalize().toString());
+        int redirects = 0;
+        Log.i(LOG_TAG, "load format=EPUB mime=application/epub+zip host=" + current.getHost());
         while (true) {
             validateResolvedHost(current.getHost());
             HttpURLConnection connection = (HttpURLConnection) new URL(current.toString())
@@ -136,7 +154,7 @@ public final class ReaderContentRepository {
             connection.setReadTimeout(READ_TIMEOUT_MS);
             connection.setInstanceFollowRedirects(false);
             connection.setRequestProperty("Accept-Encoding", "identity");
-            connection.setRequestProperty("Accept", acceptedContentType(source.format));
+            connection.setRequestProperty("Accept", "application/epub+zip");
             connection.setRequestProperty("User-Agent",
                     "BookNest/1.0 (Android; com.example.librarymanagement)");
             if (gutenbergId != null && isGutenbergHost(current.getHost())) {
@@ -151,60 +169,57 @@ public final class ReaderContentRepository {
                     throw new ReaderContentException(ContentError.CONNECT_TIMEOUT, timeout);
                 }
                 Log.i(LOG_TAG, "http status=" + status + " host=" + current.getHost()
-                        + " redirect=" + redirectCount);
+                        + " redirect=" + redirects);
                 if (isRedirect(status)) {
                     String location = connection.getHeaderField("Location");
                     if (location == null || location.trim().isEmpty()) {
                         throw new ReaderContentException(ContentError.INVALID_REDIRECT);
                     }
-                    if (redirectCount >= MAX_REDIRECTS) {
+                    if (redirects >= MAX_REDIRECTS) {
                         throw new ReaderContentException(ContentError.TOO_MANY_REDIRECTS);
                     }
                     URI redirected = resolveRedirect(current, location);
-                    if (!visitedUrls.add(redirectKey(redirected))) {
+                    if (!visited.add(redirected.normalize().toString())) {
                         throw new ReaderContentException(ContentError.REDIRECT_LOOP);
                     }
-                    redirectCount++;
-                    Log.i(LOG_TAG, "redirect host=" + current.getHost()
-                            + " -> " + redirected.getHost()
-                            + " count=" + redirectCount);
+                    redirects++;
+                    Log.i(LOG_TAG, "redirect host=" + current.getHost() + " -> "
+                            + redirected.getHost() + " count=" + redirects);
                     current = redirected;
                     continue;
                 }
                 if (status < 200 || status >= 300) {
                     throw new ReaderContentException(httpError(status));
                 }
-                int declaredLength = connection.getContentLength();
-                if (declaredLength > MAX_CONTENT_BYTES) {
+                long declaredLength = connection.getContentLengthLong();
+                if (declaredLength > MAX_EPUB_BYTES) {
                     throw new ReaderContentException(ContentError.TOO_LARGE);
                 }
-                String contentType = connection.getContentType();
-                Log.i(LOG_TAG, "content format=" + source.format
-                        + " mime=" + safeMime(contentType)
-                        + " declaredBytes=" + declaredLength);
-                validateContentType(contentType, source.format);
-                byte[] bytes = readBody(connection, declaredLength);
-                String content = decodeUtf8(bytes);
-                Log.i(LOG_TAG, "success format=" + source.format + " bytes=" + bytes.length);
-                return new ContentDocument(content, source.format, contentType);
+                String responseMime = connection.getContentType();
+                if (!isEpubMime(responseMime) && !isBinaryMime(responseMime)) {
+                    throw new ReaderContentException(ContentError.INVALID_CONTENT_TYPE);
+                }
+                copyBody(connection, destination);
+                Log.i(LOG_TAG, "downloaded format=EPUB bytes=" + destination.length()
+                        + " host=" + current.getHost());
+                return;
             } finally {
                 connection.disconnect();
             }
         }
     }
 
-    private static byte[] readBody(HttpURLConnection connection, int declaredLength)
+    private static void copyBody(HttpURLConnection connection, File destination)
             throws IOException, ReaderContentException {
+        long total = 0L;
         try (InputStream input = connection.getInputStream();
-             ByteArrayOutputStream output = new ByteArrayOutputStream(
-                     Math.max(1024, Math.min(declaredLength, 64 * 1024)))) {
-            byte[] buffer = new byte[8192];
+             FileOutputStream output = new FileOutputStream(destination)) {
+            byte[] buffer = new byte[16 * 1024];
             int count;
-            int total = 0;
             try {
                 while ((count = input.read(buffer)) != -1) {
                     total += count;
-                    if (total > MAX_CONTENT_BYTES) {
+                    if (total > MAX_EPUB_BYTES) {
                         throw new ReaderContentException(ContentError.TOO_LARGE);
                     }
                     output.write(buffer, 0, count);
@@ -212,54 +227,68 @@ public final class ReaderContentRepository {
             } catch (SocketTimeoutException timeout) {
                 throw new ReaderContentException(ContentError.READ_TIMEOUT, timeout);
             }
-            if (total == 0) {
-                throw new ReaderContentException(ContentError.INVALID_RESPONSE);
+        }
+        if (total == 0L) throw new ReaderContentException(ContentError.INVALID_EPUB);
+    }
+
+    private static void validateEpub(File file) throws IOException, ReaderContentException {
+        if (!file.isFile() || file.length() <= 0L || file.length() > MAX_EPUB_BYTES) {
+            throw new ReaderContentException(ContentError.INVALID_EPUB);
+        }
+        boolean mimetypeFound = false;
+        boolean containerFound = false;
+        long total = 0L;
+        int entryIndex = 0;
+        try (ZipInputStream zip = new ZipInputStream(new FileInputStream(file))) {
+            ZipEntry entry;
+            byte[] buffer = new byte[8192];
+            while ((entry = zip.getNextEntry()) != null) {
+                String name = entry.getName();
+                if (name == null || name.startsWith("/") || name.contains("../")
+                        || name.contains("..\\")) {
+                    throw new ReaderContentException(ContentError.INVALID_EPUB);
+                }
+                long entryBytes = 0L;
+                ByteArrayOutputStream mimetype = "mimetype".equals(name)
+                        ? new ByteArrayOutputStream(32) : null;
+                int count;
+                while ((count = zip.read(buffer)) != -1) {
+                    entryBytes += count;
+                    total += count;
+                    if (entryBytes > MAX_ENTRY_BYTES || total > MAX_UNCOMPRESSED_BYTES) {
+                        throw new ReaderContentException(ContentError.TOO_LARGE);
+                    }
+                    if (mimetype != null) mimetype.write(buffer, 0, count);
+                }
+                if ("mimetype".equals(name)) {
+                    mimetypeFound = entryIndex == 0 && mimetype != null
+                            && "application/epub+zip".equals(new String(
+                            mimetype.toByteArray(), StandardCharsets.US_ASCII).trim());
+                } else if ("META-INF/container.xml".equals(name)) {
+                    containerFound = true;
+                }
+                zip.closeEntry();
+                entryIndex++;
             }
-            return output.toByteArray();
+        }
+        if (!mimetypeFound || !containerFound) {
+            throw new ReaderContentException(ContentError.INVALID_EPUB);
         }
     }
 
-    private static String decodeUtf8(byte[] bytes) throws ReaderContentException {
-        StringBuilder content;
-        try {
-            content = new StringBuilder(StandardCharsets.UTF_8.newDecoder()
-                    .onMalformedInput(CodingErrorAction.REPORT)
-                    .onUnmappableCharacter(CodingErrorAction.REPORT)
-                    .decode(ByteBuffer.wrap(bytes)).toString());
-        } catch (CharacterCodingException invalidUtf8) {
-            throw new ReaderContentException(ContentError.UNSUPPORTED_ENCODING, invalidUtf8);
-        }
-        if (content.length() == 0) {
-            throw new ReaderContentException(ContentError.INVALID_RESPONSE);
-        }
-        if (content.charAt(0) == '\uFEFF') content.deleteCharAt(0);
-        return content.toString();
-    }
-
-    private static void validateContentType(String value, String format)
-            throws ReaderContentException {
-        String normalized = value == null ? "" : value.toLowerCase(Locale.ROOT);
-        boolean validType = ReaderEligibility.FORMAT_TEXT.equalsIgnoreCase(format)
-                ? normalized.startsWith("text/plain")
-                : normalized.startsWith("text/html")
-                || normalized.startsWith("application/xhtml+xml");
-        if (!validType) throw new ReaderContentException(ContentError.INVALID_CONTENT_TYPE);
-        int charsetIndex = normalized.indexOf("charset=");
-        if (charsetIndex >= 0) {
-            String charset = normalized.substring(charsetIndex + 8)
-                    .replace("\"", "").trim();
-            int separator = charset.indexOf(';');
-            if (separator >= 0) charset = charset.substring(0, separator).trim();
-            if (!("utf-8".equals(charset) || "utf8".equals(charset)
-                    || "us-ascii".equals(charset) || "ascii".equals(charset))) {
-                throw new ReaderContentException(ContentError.UNSUPPORTED_ENCODING);
+    private static EpubDocument parseEpub(File file)
+            throws IOException, ReaderContentException {
+        try (InputStream input = new FileInputStream(file)) {
+            io.documentnode.epub4j.domain.Book parsed = new EpubReader().readEpub(input);
+            if (parsed == null || parsed.getSpine() == null || parsed.getSpine().size() == 0) {
+                throw new ReaderContentException(ContentError.INVALID_EPUB);
             }
+            return new EpubDocument(parsed);
+        } catch (ReaderContentException failure) {
+            throw failure;
+        } catch (RuntimeException parseFailure) {
+            throw new ReaderContentException(ContentError.INVALID_EPUB, parseFailure);
         }
-    }
-
-    private static String acceptedContentType(String format) {
-        return ReaderEligibility.FORMAT_TEXT.equalsIgnoreCase(format)
-                ? "text/plain;charset=utf-8" : "text/html,application/xhtml+xml";
     }
 
     private static boolean isRedirect(int status) {
@@ -273,61 +302,35 @@ public final class ReaderContentRepository {
             URI redirected = current.resolve(new URI(location.trim())).normalize();
             String targetHost = redirected.getHost();
             if (targetHost == null || redirected.getUserInfo() != null
-                    || !isTrustedRedirectHost(current.getHost(), targetHost)) {
-                throw new ReaderContentException(ContentError.UNSAFE_REDIRECT);
-            }
-            String scheme = redirected.getScheme();
-            if ("http".equalsIgnoreCase(scheme) && isGutenbergHost(targetHost)) {
-                if (redirected.getPort() != -1 && redirected.getPort() != 80) {
-                    throw new ReaderContentException(ContentError.UNSAFE_REDIRECT);
-                }
-                redirected = new URI("https", null, targetHost, -1,
-                        redirected.getPath(), redirected.getQuery(), redirected.getFragment());
-            }
-            if (!"https".equalsIgnoreCase(redirected.getScheme())
+                    || !isTrustedRedirectHost(current.getHost(), targetHost)
+                    || !"https".equalsIgnoreCase(redirected.getScheme())
                     || !ReaderEligibility.isSafeHttpsUrl(redirected.toString())) {
                 throw new ReaderContentException(ContentError.UNSAFE_REDIRECT);
             }
             return redirected;
-        } catch (URISyntaxException | IllegalArgumentException invalidLocation) {
-            throw new ReaderContentException(ContentError.INVALID_REDIRECT, invalidLocation);
+        } catch (URISyntaxException | IllegalArgumentException invalid) {
+            throw new ReaderContentException(ContentError.INVALID_REDIRECT, invalid);
         }
     }
 
-    private static boolean isTrustedRedirectHost(String sourceHost, String targetHost) {
-        if (sourceHost == null || targetHost == null) return false;
-        if (sourceHost.equalsIgnoreCase(targetHost)) return true;
-        return isGutenbergHost(sourceHost) && isGutenbergHost(targetHost);
-    }
-
-    private static String redirectKey(URI uri) {
-        return uri.normalize().toString();
+    private static boolean isTrustedRedirectHost(String source, String target) {
+        if (source == null || target == null) return false;
+        return source.equalsIgnoreCase(target)
+                || (isGutenbergHost(source) && isGutenbergHost(target));
     }
 
     private static boolean isGutenbergHost(String host) {
         if (host == null) return false;
-        String normalized = host.toLowerCase(Locale.ROOT);
-        return normalized.equals("gutenberg.org") || normalized.endsWith(".gutenberg.org");
+        String value = host.toLowerCase(Locale.ROOT);
+        return value.equals("gutenberg.org") || value.endsWith(".gutenberg.org");
     }
 
-    private static ContentError httpError(int status) {
-        if (status == 403) return ContentError.HTTP_FORBIDDEN;
-        if (status == 429) return ContentError.HTTP_RATE_LIMIT;
-        if (status >= 500 && status <= 599) return ContentError.HTTP_SERVER_ERROR;
-        return ContentError.HTTP_ERROR;
-    }
-
-    private static boolean allowsTextFallback(ContentError error) {
-        return error == ContentError.HTTP_FORBIDDEN || error == ContentError.HTTP_ERROR
-                || error == ContentError.HTTP_SERVER_ERROR
-                || error == ContentError.INVALID_REDIRECT
-                || error == ContentError.UNSAFE_REDIRECT
-                || error == ContentError.TOO_MANY_REDIRECTS
-                || error == ContentError.REDIRECT_LOOP
-                || error == ContentError.TOO_LARGE
-                || error == ContentError.INVALID_CONTENT_TYPE
-                || error == ContentError.UNSUPPORTED_ENCODING
-                || error == ContentError.INVALID_RESPONSE;
+    private static boolean hasGutenbergHost(String value) {
+        try {
+            return isGutenbergHost(URI.create(value).getHost());
+        } catch (IllegalArgumentException invalid) {
+            return false;
+        }
     }
 
     private static void validateResolvedHost(String host)
@@ -343,9 +346,22 @@ public final class ReaderContentRepository {
         }
     }
 
-    private static String safeMime(String value) {
-        if (value == null || value.trim().isEmpty()) return "unknown";
-        return value.replace('\n', ' ').replace('\r', ' ').trim();
+    private static boolean isEpubMime(String value) {
+        return value != null && value.trim().toLowerCase(Locale.ROOT)
+                .startsWith("application/epub+zip");
+    }
+
+    private static boolean isBinaryMime(String value) {
+        if (value == null) return true;
+        String normalized = value.trim().toLowerCase(Locale.ROOT);
+        return normalized.isEmpty() || normalized.startsWith("application/octet-stream");
+    }
+
+    private static ContentError httpError(int status) {
+        if (status == 403) return ContentError.HTTP_FORBIDDEN;
+        if (status == 429) return ContentError.HTTP_RATE_LIMIT;
+        if (status >= 500 && status <= 599) return ContentError.HTTP_SERVER_ERROR;
+        return ContentError.HTTP_ERROR;
     }
 
     private static void logFailure(ContentError error, Throwable failure) {
@@ -354,48 +370,112 @@ public final class ReaderContentRepository {
     }
 
     public enum ContentError {
-        INVALID_URL,
-        DNS,
-        CONNECTION,
-        CONNECT_TIMEOUT,
-        READ_TIMEOUT,
-        SSL,
-        NETWORK,
-        HTTP_FORBIDDEN,
-        HTTP_RATE_LIMIT,
-        HTTP_SERVER_ERROR,
-        HTTP_ERROR,
-        INVALID_REDIRECT,
-        UNSAFE_REDIRECT,
-        TOO_MANY_REDIRECTS,
-        REDIRECT_LOOP,
-        TOO_LARGE,
-        INVALID_CONTENT_TYPE,
-        UNSUPPORTED_ENCODING,
-        INVALID_RESPONSE
+        INVALID_URL, DNS, CONNECTION, CONNECT_TIMEOUT, READ_TIMEOUT, SSL, NETWORK,
+        HTTP_FORBIDDEN, HTTP_RATE_LIMIT, HTTP_SERVER_ERROR, HTTP_ERROR,
+        INVALID_REDIRECT, UNSAFE_REDIRECT, TOO_MANY_REDIRECTS, REDIRECT_LOOP,
+        TOO_LARGE, INVALID_CONTENT_TYPE, INVALID_EPUB, CACHE_ERROR
     }
 
-    public static final class ContentDocument {
-        public final String content;
-        public final String format;
-        public final String mimeType;
+    public static final class EpubDocument {
+        private final io.documentnode.epub4j.domain.Book book;
 
-        ContentDocument(String content, String format, String mimeType) {
-            this.content = content;
-            this.format = format;
-            this.mimeType = mimeType;
+        EpubDocument(io.documentnode.epub4j.domain.Book book) {
+            this.book = book;
+        }
+
+        public int chapterCount() {
+            return book.getSpine().size();
+        }
+
+        public Chapter chapter(int index) throws IOException {
+            int safeIndex = Math.max(0, Math.min(chapterCount() - 1, index));
+            Resource resource = book.getSpine().getResource(safeIndex);
+            if (resource == null) throw new IOException("Missing EPUB spine resource");
+            String encoding = resource.getInputEncoding();
+            Charset charset;
+            try {
+                charset = encoding == null ? StandardCharsets.UTF_8 : Charset.forName(encoding);
+            } catch (RuntimeException unsupported) {
+                charset = StandardCharsets.UTF_8;
+            }
+            return new Chapter(resource.getHref(), new String(resource.getData(), charset));
+        }
+
+        public ResourcePayload resource(String requestPath) {
+            if (requestPath == null) return null;
+            String path = Uri.decode(requestPath);
+            while (path.startsWith("/")) path = path.substring(1);
+            Resource resource = book.getResources().getByHref(path);
+            if (resource == null) return null;
+            try {
+                String mime = resource.getMediaType() == null
+                        ? "application/octet-stream" : resource.getMediaType().getName();
+                return new ResourcePayload(mime, resource.getInputEncoding(), resource.getData());
+            } catch (IOException failure) {
+                Log.w(LOG_TAG, "resource read failed href=" + path);
+                return null;
+            }
+        }
+
+        public List<TocItem> toc() {
+            List<TocItem> output = new ArrayList<>();
+            if (book.getTableOfContents() == null) return output;
+            appendToc(book.getTableOfContents().getTocReferences(), 0, output);
+            return output;
+        }
+
+        private void appendToc(List<TOCReference> references, int depth,
+                               List<TocItem> output) {
+            if (references == null) return;
+            if (depth > 16) return;
+            for (TOCReference reference : references) {
+                if (reference == null) continue;
+                Resource resource = reference.getResource();
+                int chapter = resource == null ? -1
+                        : book.getSpine().getResourceIndex(resource.getHref());
+                if (chapter >= 0) {
+                    String title = reference.getTitle();
+                    output.add(new TocItem(title == null ? "" : title.trim(), chapter,
+                            depth, reference.getFragmentId()));
+                }
+                appendToc(reference.getChildren(), depth + 1, output);
+            }
         }
     }
 
-    private static final class SourceCandidate {
-        final String url;
-        final String format;
-        final String mimeType;
+    public static final class Chapter {
+        public final String href;
+        public final String xhtml;
 
-        SourceCandidate(String url, String format, String mimeType) {
-            this.url = url;
-            this.format = format;
+        Chapter(String href, String xhtml) {
+            this.href = href;
+            this.xhtml = xhtml;
+        }
+    }
+
+    public static final class ResourcePayload {
+        public final String mimeType;
+        public final String encoding;
+        public final byte[] data;
+
+        ResourcePayload(String mimeType, String encoding, byte[] data) {
             this.mimeType = mimeType;
+            this.encoding = encoding;
+            this.data = data;
+        }
+    }
+
+    public static final class TocItem {
+        public final String title;
+        public final int chapterIndex;
+        public final int depth;
+        public final String fragmentId;
+
+        TocItem(String title, int chapterIndex, int depth, String fragmentId) {
+            this.title = title;
+            this.chapterIndex = chapterIndex;
+            this.depth = depth;
+            this.fragmentId = fragmentId;
         }
     }
 

@@ -178,12 +178,12 @@
     <string name="book_unavailable">Sách không tồn tại hoặc chưa được xuất bản.</string>
 
     <string name="reader_source_admin_title">Nguồn nội dung để đọc</string>
-    <string name="read_format_hint">Định dạng hỗ trợ: TXT hoặc HTML</string>
+    <string name="read_format_hint">Định dạng hỗ trợ: EPUB</string>
     <string name="read_url_hint">URL HTTPS đến nội dung toàn văn hợp pháp</string>
     <string name="rights_approved">Đã xác minh quyền sử dụng nội dung</string>
     <string name="enable_in_app_reading">Cho phép đọc trong BookNest</string>
-    <string name="reader_source_admin_hint">Không dùng trang metadata, preview, trang mượn sách hoặc nội dung có DRM. BookNest hiện chỉ đọc TXT UTF-8 và HTML an toàn qua HTTPS.</string>
-    <string name="error_invalid_reader_source">Nguồn đọc không hợp lệ. Hãy kiểm tra định dạng TXT/HTML, URL HTTPS công khai, phiên bản Ebook và quyền sử dụng.</string>
+    <string name="reader_source_admin_hint">Không dùng trang metadata, preview, trang mượn sách hoặc nội dung có DRM. BookNest chỉ đọc tệp EPUB hợp lệ qua HTTPS.</string>
+    <string name="error_invalid_reader_source">Nguồn đọc không hợp lệ. Hãy kiểm tra định dạng EPUB, URL HTTPS công khai, phiên bản Ebook và quyền sử dụng.</string>
 
     <string name="my_library_title">Thư viện của tôi</string>
     <string name="my_library_subtitle">Sách đã lưu và hành trình đọc của bạn</string>
@@ -217,15 +217,14 @@
     <string name="reading_progress_short">%1$d%%</string>
 
     <string name="read_book">Đọc sách</string>
-    <string name="ebook_not_available">Sách này hiện chưa có bản ebook để đọc</string>
-    <string name="ebook_not_available_short">Chưa có bản ebook</string>
+    <string name="ebook_not_available">Sách này hiện chưa có bản EPUB được hỗ trợ để đọc</string>
+    <string name="ebook_not_available_short">Chưa hỗ trợ EPUB</string>
     <string name="ebook_ready_status">Ebook đã được xác minh và sẵn sàng đọc trong BookNest.</string>
     <string name="ebook_continue_status">Bạn có thể tiếp tục đọc từ vị trí đã lưu gần nhất.</string>
     <string name="ebook_finished_status">Bạn đã đánh dấu sách này là đã đọc xong.</string>
     <string name="reader_requires_library">Hãy thêm sách vào thư viện cá nhân trước khi đọc.</string>
     <string name="reader_error_title">Không thể mở sách</string>
     <string name="reader_load_error">Không thể tải nội dung ebook. Hãy kiểm tra kết nối và thử lại.</string>
-    <string name="reader_timeout">Kết nối đến nguồn ebook đã quá thời gian chờ.</string>
     <string name="reader_dns_error">Không tìm thấy máy chủ chứa ebook. Vui lòng kiểm tra Internet hoặc DNS.</string>
     <string name="reader_connection_error">Không thể kết nối đến máy chủ chứa ebook. Vui lòng thử lại sau.</string>
     <string name="reader_connect_timeout">Không thể kết nối đến máy chủ ebook trong thời gian cho phép.</string>
@@ -241,7 +240,14 @@
     <string name="reader_redirect_loop_error">Liên kết ebook đang chuyển hướng lặp lại và không thể mở.</string>
     <string name="reader_invalid_source">Liên kết ebook đã lưu không hợp lệ hoặc không còn được hỗ trợ.</string>
     <string name="reader_content_too_large">Nội dung ebook vượt quá giới hạn an toàn của trình đọc.</string>
-    <string name="reader_unsupported_content">Nguồn ebook không phải TXT UTF-8 hoặc HTML được hỗ trợ.</string>
+    <string name="reader_unsupported_content">Máy chủ không trả về tệp EPUB được hỗ trợ.</string>
+    <string name="reader_invalid_epub_error">Tệp EPUB không hợp lệ, bị hỏng hoặc không có nội dung đọc.</string>
+    <string name="reader_cache_error">Không thể lưu tệp EPUB vào bộ nhớ riêng của ứng dụng.</string>
+    <string name="reader_previous_chapter">Chương trước</string>
+    <string name="reader_next_chapter">Chương sau</string>
+    <string name="reader_toc">Mục lục</string>
+    <string name="reader_toc_empty">Sách này không có mục lục EPUB.</string>
+    <string name="reader_chapter_number">Chương %1$d</string>
     <string name="progress_save_error">Không thể lưu tiến độ đọc.</string>
     <string name="decrease_font_size">Giảm cỡ chữ</string>
     <string name="increase_font_size">Tăng cỡ chữ</string>
@@ -263,16 +269,16 @@
     <string name="download_count_label">Lượt tải từ Project Gutenberg</string>
     <string name="download_count_value">%1$d lượt tải</string>
     <string name="ebook_format_label">Nguồn ebook tương thích</string>
-    <string name="gutendex_readable_format">Có thể đọc trong BookNest: %1$s · %2$s</string>
+    <string name="gutendex_readable_format">Có EPUB để đọc trong BookNest · %1$s · %2$s</string>
     <string name="gutendex_format_rights_unavailable">Có định dạng %1$s · %2$s nhưng chưa đủ điều kiện quyền sử dụng</string>
-    <string name="gutendex_epub_unsupported">Có EPUB nhưng BookNest chưa hỗ trợ định dạng này</string>
-    <string name="gutendex_no_supported_ebook">Không có HTML/TXT tương thích để đọc</string>
+    <string name="gutendex_epub_unsupported">EPUB này không có URL HTTPS hợp lệ</string>
+    <string name="gutendex_no_supported_ebook">Sách chưa có phiên bản EPUB</string>
     <string name="gutendex_rights_notice">Gutendex đánh dấu sách này thuộc phạm vi công cộng tại Hoa Kỳ. Hãy tự xác minh quyền sử dụng tại khu vực của bạn trước khi nhập.</string>
-    <string name="gutendex_copyright_blocked">Không thể nhập: trạng thái bản quyền chưa phù hợp hoặc không có nguồn HTML/TXT tương thích.</string>
-    <string name="gutendex_ready_to_confirm">Nguồn ebook tương thích đã sẵn sàng. Hãy tích ô xác nhận quyền sử dụng bên dưới để bật nút Nhập sách.</string>
+    <string name="gutendex_copyright_blocked">Không thể nhập: trạng thái bản quyền chưa phù hợp hoặc không có EPUB hợp lệ.</string>
+    <string name="gutendex_ready_to_confirm">Nguồn EPUB đã sẵn sàng. Hãy tích ô xác nhận quyền sử dụng bên dưới để bật nút Nhập sách.</string>
     <string name="gutendex_already_imported">Không thể nhập: Gutenberg ID này đã có trong danh mục BookNest.</string>
-    <string name="gutendex_missing_ebook">Không thể nhập: Gutendex không cung cấp URL ebook toàn văn cho sách này.</string>
-    <string name="gutendex_unsupported_format_reason">Không thể nhập: sách chỉ có định dạng mà Reader hiện chưa hỗ trợ.</string>
+    <string name="gutendex_missing_ebook">Không thể nhập: sách chưa có phiên bản EPUB.</string>
+    <string name="gutendex_unsupported_format_reason">Không thể nhập: EPUB không có URL HTTPS hợp lệ.</string>
     <string name="gutendex_rights_confirmation">Tôi đã kiểm tra quyền sử dụng và xác nhận nguồn toàn văn này được phép đọc trong ứng dụng</string>
     <string name="error_gutendex_query">Vui lòng nhập từ khóa tìm kiếm từ 1 đến 200 ký tự.</string>
     <string name="error_gutendex_connection">Không thể kết nối Gutendex. Vui lòng kiểm tra mạng và thử lại.</string>
@@ -287,7 +293,7 @@
     <string name="error_gutendex_server">Máy chủ Gutendex đang tạm thời gặp sự cố. Vui lòng thử lại sau.</string>
     <string name="error_gutendex_parse">Không thể đọc dữ liệu trả về từ Gutendex. Vui lòng thử lại sau.</string>
     <string name="error_gutendex_response">Dữ liệu trả về từ Gutendex không hợp lệ.</string>
-    <string name="error_gutendex_book">Sách không có nguồn HTML/TXT hợp lệ hoặc chưa được xác nhận quyền sử dụng.</string>
+    <string name="error_gutendex_book">Sách không có nguồn EPUB hợp lệ hoặc chưa được xác nhận quyền sử dụng.</string>
     <string name="error_gutendex_duplicate">Sách có Gutenberg ID này đã tồn tại trong danh mục.</string>
     <string name="source_gutendex">Project Gutenberg qua Gutendex · #%1$d</string>
     <string name="status_action">Trạng thái</string>

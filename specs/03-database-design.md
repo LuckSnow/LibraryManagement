@@ -91,7 +91,7 @@ CREATE INDEX idx_library_book ON user_library(book_id);
 
 ## DAO contracts
 - `UserDao`: `insertUser`, `findByEmail`, `findById`, `updatePassword`; public registration must set role USER in trusted logic.
-- `BookDao`: `insertDraft`, `insertGutendexDraft`, `updateBook`, `deleteBook`, `findById`, `findByGutendexId`, `findByOpenLibraryWorkId` for preserved legacy records, `listAdminBooks`, `listPublishedBooks`, `searchPublishedBooks`, `setPublished`.
+- `BookDao`: `insertDraft`, `insertGutendexDraft`, `updateLegacyGutendexEpubSource`, `updateBook`, `deleteBook`, `findById`, `findByGutendexId`, `findByOpenLibraryWorkId` for preserved legacy records, `listAdminBooks`, `listPublishedBooks`, `searchPublishedBooks`, `setPublished`.
 - `CategoryDao`: `insert`, `update`, `delete`, `listAll`; `BookCategoryDao.replaceCategories` in transaction.
 - `FavoriteDao`: `add`, `remove`, `exists`, `listForUser` with published-book JOIN.
 - `UserLibraryDao`: `add`, `remove`, `setStatus`, `exists`, `listForUser`, `listEntriesForUser` and `findEntry` with published-book JOIN.
@@ -103,6 +103,8 @@ CREATE INDEX idx_library_book ON user_library(book_id);
 - Migration v1 -> v2 adds `open_library_work_id`, `first_publish_year` and its unique index without dropping or rewriting any table. Existing `gutendex_id` values and imported Gutendex books remain untouched.
 - Migration v2 -> v3 adds `has_ebook` and `has_physical` with a safe default of `0`.
 - Migration v3 -> v4 adds nullable `read_mime_type`; existing books, account data, favorites, library entries, progress and publication state remain unchanged.
+- EPUB-only uses the existing `read_format`, `read_url` and `read_mime_type` columns (`EPUB`, HTTPS URL, `application/epub+zip`), so it requires no destructive schema migration. A legacy Gutendex TXT/HTML source may be updated in place only when the same verified `gutendex_id` is returned by Gutendex with a valid EPUB URL; all IDs, publication state and user relations stay unchanged.
+- New progress locators use `epub:{spineIndex}:{scrollRatio}`. Existing `char:{offset}` rows are preserved but are not interpreted as equivalent EPUB positions; the first EPUB reading session starts at its beginning and replaces that user's locator only after real EPUB progress is saved.
 - Removing personal-library entry cascades reading_progress but not favorite or catalog book.
 - Deleting catalog book cascades user references; require confirmation and prefer unpublish.
 - `onUpgrade` must migrate data incrementally; never drop tables as a generic upgrade strategy.

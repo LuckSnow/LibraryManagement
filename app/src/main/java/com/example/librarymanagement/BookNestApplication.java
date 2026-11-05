@@ -77,7 +77,7 @@ public final class BookNestApplication extends Application {
                 new BookCategoryDao(databaseHelper), new FavoriteDao(databaseHelper),
                 new UserLibraryDao(databaseHelper), new ReadingProgressDao(databaseHelper),
                 authorizationGuard, executors);
-        readerContentRepository = new ReaderContentRepository(executors);
+        readerContentRepository = new ReaderContentRepository(this, executors);
     }
 
     public AuthRepository authRepository() {

@@ -8,17 +8,17 @@ Java, XML Views, Material Components, RecyclerView, ViewBinding, SQLiteOpenHelpe
 
 ## Demonstration scenario
 1. Start the app; it idempotently seeds the single demo Admin from development-only local configuration, then create a normal USER through registration.
-2. Admin logs in, searches Gutendex, confirms content-use rights, imports a readable unpublished draft with an HTML/TXT source, and explicitly publishes it.
+2. Admin logs in, searches Gutendex, confirms content-use rights, imports a readable unpublished draft with a validated EPUB source, and explicitly publishes it.
 3. Admin logs out; USER logs in on **same device**.
 4. User sees the newly published title in Home/Discover, favorites it, adds it to personal library, opens reader if eligible and saves progress.
 5. User logs out; Admin can still see the catalog. User records remain isolated per user.
 
 ## Scope
-Admin dashboard, book management, categories, Gutendex import, publish/unpublish, user account registration/login, Home, Discover, Favorites, Settings, personal library, reading progress, text/HTML reader where permitted. Existing Open Library records remain supported as local catalog data. No payments, borrowing workflow, social login, reviews, remote sync or full-featured EPUB rendering in MVP.
+Admin dashboard, book management, categories, Gutendex EPUB import, publish/unpublish, user account registration/login, Home, Discover, Favorites, Settings, personal library, reading progress and EPUB reader where permitted. Existing Open Library records remain supported as local catalog data. No payments, borrowing workflow, social login, reviews or remote sync.
 
 ## Assumptions
 - Offline SQLite data is visible to every account **inside the same app installation**, not across devices.
-- Gutendex and Project Gutenberg content are online; imported metadata persists offline, but remote covers and ebook content need network unless explicitly cached.
+- Gutendex and Project Gutenberg content are online; imported metadata persists offline. EPUB files are downloaded on demand into the application's private cache, which Android may evict.
 - Gutendex metadata may be English or other languages. UI chrome is Vietnamese; source metadata and ebook content are not translated.
 - Gutendex `copyright=false` means public domain in the USA only. Admin must confirm applicable content-use rights before import.
 - Project branding `BookNest` and package name are defaults only: preserve an existing project name/applicationId.
