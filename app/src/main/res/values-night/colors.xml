@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background_light">#121212</color>
+    <color name="surface_light">#1E1E1E</color>
+    <color name="text_primary_light">#F5F5F5</color>
+    <color name="text_secondary_light">#BDBDBD</color>
+    <color name="background_cream">#171411</color>
+    <color name="surface_card">#231F1B</color>
+    <color name="orange_soft">#3A2815</color>
+    <color name="cream_deep">#493521</color>
+    <color name="physical_tag_text">#FFD3B5</color>
+    <color name="border_light">#4A423C</color>
+    <color name="status_success">#81C784</color>
+    <color name="status_error">#EF9A9A</color>
+</resources>

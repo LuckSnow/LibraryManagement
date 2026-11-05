@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Widget.BookNest.Card" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardBackgroundColor">@color/surface_card</item>
+        <item name="cardCornerRadius">@dimen/corner_radius_medium</item>
+        <item name="cardElevation">@dimen/card_elevation</item>
+        <item name="strokeColor">@color/border_light</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+
+    <style name="Widget.BookNest.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">@dimen/minimum_touch_target</item>
+        <item name="android:textSize">@dimen/text_button</item>
+    </style>
+
+    <style name="Widget.BookNest.IconButton" parent="">
+        <item name="android:layout_width">@dimen/minimum_touch_target</item>
+        <item name="android:layout_height">@dimen/minimum_touch_target</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:padding">@dimen/spacing_12</item>
+    </style>
+
+    <style name="TextAppearance.BookNest.Metadata" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textSize">@dimen/text_metadata</item>
+        <item name="android:textColor">@color/text_secondary_light</item>
+    </style>
+
+    <style name="TextAppearance.BookNest.Badge" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">@dimen/text_badge</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+</resources>
