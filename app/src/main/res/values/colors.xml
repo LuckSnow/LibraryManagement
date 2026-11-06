@@ -20,6 +20,17 @@
     <color name="success_soft">#E8F5E9</color>
     <color name="status_error">#B3261E</color>
     <color name="border_light">#E5E0DA</color>
+    <color name="dashboard_background">#FAF9F6</color>
+    <color name="dashboard_surface">#FFFFFF</color>
+    <color name="dashboard_text_primary">#202124</color>
+    <color name="dashboard_text_secondary">#777777</color>
+    <color name="dashboard_border">#ECECEC</color>
+    <color name="dashboard_pastel_lavender">#F0ECFA</color>
+    <color name="dashboard_pastel_peach">#FFF0E8</color>
+    <color name="dashboard_pastel_blue_light">#EAF6FC</color>
+    <color name="dashboard_pastel_mint">#EAF7F0</color>
+    <color name="dashboard_logout">#C7443E</color>
+    <color name="dashboard_logout_soft">#FCECEA</color>
     <color name="reader_light_background">#FFFDF7</color>
     <color name="reader_light_text">#29241F</color>
     <color name="reader_dark_background">#171411</color>

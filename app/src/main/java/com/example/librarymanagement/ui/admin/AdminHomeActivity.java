@@ -4,6 +4,8 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 
+import androidx.core.view.WindowCompat;
+
 import com.example.librarymanagement.R;
 import com.example.librarymanagement.data.local.model.User;
 import com.example.librarymanagement.databinding.ActivityAdminDashboardBinding;
@@ -20,6 +22,10 @@ public final class AdminHomeActivity extends AdminProtectedActivity {
         binding = ActivityAdminDashboardBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         UiUtils.applySystemBars(this, binding.getRoot());
+        WindowCompat.getInsetsController(getWindow(), binding.getRoot())
+                .setAppearanceLightStatusBars(true);
+        WindowCompat.getInsetsController(getWindow(), binding.getRoot())
+                .setAppearanceLightNavigationBars(true);
         binding.manageBooksButton.setOnClickListener(view ->
                 startActivity(new Intent(this, AdminBooksActivity.class)));
         binding.importBooksButton.setOnClickListener(view ->
@@ -32,7 +38,7 @@ public final class AdminHomeActivity extends AdminProtectedActivity {
 
     @Override
     protected void onAdminAuthorized(User admin) {
-        binding.welcome.setText(getString(R.string.welcome_user, admin.fullName));
+        binding.welcome.setText(R.string.admin_role_title);
         loadDashboard();
     }
 

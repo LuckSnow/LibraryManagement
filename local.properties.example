@@ -1,0 +1,6 @@
+# Android Studio normally writes sdk.dir automatically for each machine.
+sdk.dir=YOUR_ANDROID_SDK_PATH
+
+# Development-only password used to seed the local demo Admin account.
+# Replace this placeholder locally and never commit the real value.
+booknest.demoAdminPassword=YOUR_LOCAL_DEMO_PASSWORD

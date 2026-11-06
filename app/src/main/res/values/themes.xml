@@ -14,6 +14,16 @@
 
     <style name="Theme.LibraryManagement" parent="Base.Theme.LibraryManagement" />
 
+    <style name="Theme.BookNest.AdminDashboard" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorSurface">@color/dashboard_surface</item>
+        <item name="android:colorBackground">@color/dashboard_background</item>
+        <item name="android:textColorPrimary">@color/dashboard_text_primary</item>
+        <item name="android:textColorSecondary">@color/dashboard_text_secondary</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
     <style name="Theme.BookNest.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/background_cream</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_booknest_logo</item>

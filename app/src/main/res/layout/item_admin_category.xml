@@ -4,18 +4,19 @@
     style="@style/Widget.BookNest.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/spacing_12">
+    android:layout_marginBottom="@dimen/spacing_8">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="76dp"
-        android:padding="@dimen/spacing_12">
+        android:minHeight="64dp"
+        android:padding="@dimen/spacing_8">
 
         <androidx.appcompat.widget.AppCompatImageButton
             android:id="@+id/more_button"
             style="@style/Widget.BookNest.IconButton"
             android:contentDescription="@string/more_actions"
+            android:padding="14dp"
             android:src="@drawable/ic_more_vert_24"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -37,9 +38,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_4"
             android:ellipsize="end"
-            android:maxLines="3"
-            android:textAppearance="@style/TextAppearance.BookNest.Body"
-            app:layout_constraintEnd_toEndOf="parent"
+            android:maxLines="2"
+            android:textAppearance="@style/TextAppearance.BookNest.Metadata"
+            app:layout_constraintEnd_toStartOf="@id/more_button"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/category_name" />
     </androidx.constraintlayout.widget.ConstraintLayout>

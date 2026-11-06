@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="36dp" android:height="36dp" android:drawable="@drawable/bg_admin_action_icon" />
+    <item android:width="20dp" android:height="20dp" android:gravity="center" android:drawable="@drawable/ic_admin_categories_glyph" />
+</layer-list>

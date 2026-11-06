@@ -35,7 +35,8 @@
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.admin.AdminBooksActivity" android:exported="false" />
         <activity android:name=".ui.user.UserHomeActivity" android:exported="false" />
-        <activity android:name=".ui.admin.AdminHomeActivity" android:exported="false" />
+        <activity android:name=".ui.admin.AdminHomeActivity" android:exported="false"
+            android:theme="@style/Theme.BookNest.AdminDashboard" />
         <activity android:name=".ui.auth.ChangePasswordActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.auth.RegisterActivity" android:exported="false"

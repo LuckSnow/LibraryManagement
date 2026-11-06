@@ -4,18 +4,18 @@
     style="@style/Widget.BookNest.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/spacing_12">
+    android:layout_marginBottom="@dimen/spacing_8">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="132dp"
-        android:padding="@dimen/spacing_12">
+        android:minHeight="112dp"
+        android:padding="@dimen/spacing_8">
 
         <ImageView
             android:id="@+id/book_cover"
-            android:layout_width="72dp"
-            android:layout_height="108dp"
+            android:layout_width="64dp"
+            android:layout_height="96dp"
             android:contentDescription="@string/book_cover"
             android:scaleType="centerCrop"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -26,6 +26,7 @@
             android:id="@+id/more_button"
             style="@style/Widget.BookNest.IconButton"
             android:contentDescription="@string/more_actions"
+            android:padding="14dp"
             android:src="@drawable/ic_more_vert_24"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -34,7 +35,7 @@
             android:id="@+id/book_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/spacing_12"
+            android:layout_marginStart="@dimen/spacing_8"
             android:ellipsize="end"
             android:maxLines="2"
             android:textAppearance="@style/TextAppearance.BookNest.BookTitle"
@@ -48,9 +49,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_4"
             android:ellipsize="end"
-            android:maxLines="2"
+            android:maxLines="1"
             android:textAppearance="@style/TextAppearance.BookNest.Author"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/more_button"
             app:layout_constraintStart_toStartOf="@id/book_title"
             app:layout_constraintTop_toBottomOf="@id/book_title" />
 
