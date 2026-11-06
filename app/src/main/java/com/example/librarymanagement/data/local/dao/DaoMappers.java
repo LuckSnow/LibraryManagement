@@ -19,6 +19,7 @@ final class DaoMappers {
                 cursor.getInt(cursor.getColumnIndexOrThrow("password_iterations")),
                 cursor.getString(cursor.getColumnIndexOrThrow("role")),
                 cursor.getInt(cursor.getColumnIndexOrThrow("must_change_password")) == 1,
+                cursor.getString(cursor.getColumnIndexOrThrow("avatar_uri")),
                 cursor.getLong(cursor.getColumnIndexOrThrow("created_at")));
     }
 

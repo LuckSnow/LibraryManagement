@@ -1,120 +1,120 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@color/background_cream">
 
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/content"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:clipToPadding="false"
-        android:fillViewport="true"
-        android:paddingBottom="@dimen/spacing_24"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+    <androidx.core.widget.NestedScrollView android:id="@+id/content"
+        android:layout_width="0dp" android:layout_height="0dp" android:clipToPadding="false"
+        android:fillViewport="true" android:paddingBottom="@dimen/spacing_16"
+        app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingTop="@dimen/spacing_16">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="@dimen/spacing_20"
-                android:paddingEnd="@dimen/spacing_20">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="@string/home_kicker" android:textAllCaps="true"
-                        android:textColor="@color/primary_strong"
-                        android:textSize="@dimen/text_metadata"
-                        android:textStyle="bold" />
-                    <TextView android:id="@+id/welcome" android:layout_width="match_parent"
-                        android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_4"
-                        android:textAppearance="@style/TextAppearance.BookNest.ScreenTitle"
-                        android:textColor="@color/text_primary_light" android:textStyle="bold" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/spacing_4" android:text="@string/home_subtitle"
-                        android:textAppearance="@style/TextAppearance.BookNest.Body"
-                        android:textColor="@color/text_secondary_light" />
-                </LinearLayout>
-
-                <ImageButton
-                    android:id="@+id/account_button"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="@drawable/bg_favorite_button"
-                    android:contentDescription="@string/account"
-                    android:padding="@dimen/spacing_12"
-                    android:src="@drawable/ic_person_24" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical" android:minHeight="56dp" android:orientation="horizontal"
+                android:paddingStart="@dimen/spacing_16" android:paddingTop="@dimen/spacing_4"
+                android:paddingEnd="@dimen/spacing_8">
+                <ImageView android:layout_width="28dp" android:layout_height="28dp"
+                    android:contentDescription="@string/booknest_logo_description"
+                    android:src="@drawable/ic_booknest_logo" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_8" android:layout_weight="1"
+                    android:text="@string/app_name" android:textColor="@color/text_primary_light"
+                    android:textAllCaps="true" android:textSize="16sp" android:textStyle="bold" />
+                <ImageButton android:id="@+id/search_button" style="@style/Widget.BookNest.IconButton"
+                    android:contentDescription="@string/search_published_books"
+                    android:src="@drawable/ic_search_24" />
             </LinearLayout>
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/search_layout"
-                style="@style/Widget.Material3.TextInputLayout.FilledBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/spacing_20"
-                android:layout_marginTop="@dimen/spacing_12"
-                android:layout_marginEnd="@dimen/spacing_20"
-                android:hint="@string/search_published_books"
-                app:boxBackgroundColor="@color/surface_card"
-                app:boxCornerRadiusBottomEnd="@dimen/corner_radius_large"
-                app:boxCornerRadiusBottomStart="@dimen/corner_radius_large"
-                app:boxCornerRadiusTopEnd="@dimen/corner_radius_large"
-                app:boxCornerRadiusTopStart="@dimen/corner_radius_large"
-                app:boxStrokeWidth="0dp"
-                app:boxStrokeWidthFocused="0dp"
-                app:endIconDrawable="@drawable/ic_search_24"
-                app:endIconMode="custom"
-                app:startIconDrawable="@drawable/ic_search_24">
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/search_input"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:imeOptions="actionSearch"
-                    android:inputType="text"
-                    android:maxLines="1" />
-            </com.google.android.material.textfield.TextInputLayout>
+            <LinearLayout android:id="@+id/book_sections" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center_vertical" android:orientation="horizontal"
+                    android:paddingStart="@dimen/spacing_16" android:paddingEnd="@dimen/spacing_8">
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:text="@string/featured_books"
+                        android:textAppearance="@style/TextAppearance.BookNest.SectionTitle" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/view_all_recent"
+                        style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:minWidth="0dp"
+                        android:text="@string/view_all" android:textSize="@dimen/text_button" />
+                </LinearLayout>
+                <androidx.recyclerview.widget.RecyclerView android:id="@+id/recent_list"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:clipToPadding="false" android:paddingStart="@dimen/spacing_16"
+                    android:paddingTop="@dimen/spacing_4" android:paddingEnd="@dimen/spacing_8"
+                    android:paddingBottom="@dimen/spacing_8" />
 
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/my_library_card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/spacing_20"
-                android:layout_marginTop="@dimen/spacing_12"
-                android:layout_marginEnd="@dimen/spacing_20"
-                android:clickable="true"
-                android:focusable="true"
-                app:cardBackgroundColor="@color/orange_soft"
-                app:cardCornerRadius="@dimen/corner_radius_large"
-                app:cardElevation="0dp">
-                <LinearLayout android:layout_width="match_parent"
-                    android:layout_height="wrap_content" android:gravity="center_vertical"
-                    android:orientation="horizontal" android:padding="@dimen/spacing_12">
-                    <ImageView android:layout_width="44dp" android:layout_height="44dp"
-                        android:contentDescription="@string/my_library_title"
-                        android:padding="@dimen/spacing_8" android:src="@drawable/ic_library_24" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_16" android:layout_marginTop="@dimen/spacing_8"
+                    android:layout_marginEnd="@dimen/spacing_16" android:text="@string/explore_by_category"
+                    android:textAppearance="@style/TextAppearance.BookNest.SectionTitle" />
+                <androidx.recyclerview.widget.RecyclerView android:id="@+id/category_list"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_8" android:clipToPadding="false"
+                    android:paddingStart="@dimen/spacing_16" android:paddingEnd="@dimen/spacing_8" />
+
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_8" android:gravity="center_vertical"
+                    android:orientation="horizontal" android:paddingStart="@dimen/spacing_16"
+                    android:paddingEnd="@dimen/spacing_8">
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:text="@string/recommended_for_you"
+                        android:textAppearance="@style/TextAppearance.BookNest.SectionTitle" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/view_all_explore"
+                        style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:minWidth="0dp"
+                        android:text="@string/view_all" android:textSize="@dimen/text_button" />
+                </LinearLayout>
+                <androidx.recyclerview.widget.RecyclerView android:id="@+id/explore_list"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:clipToPadding="false" android:paddingStart="@dimen/spacing_16"
+                    android:paddingTop="@dimen/spacing_4" android:paddingEnd="@dimen/spacing_8"
+                    android:paddingBottom="@dimen/spacing_8" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/continue_section" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center_vertical" android:orientation="horizontal"
+                    android:paddingStart="@dimen/spacing_16" android:paddingEnd="@dimen/spacing_8">
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:text="@string/continue_reading"
+                        android:textAppearance="@style/TextAppearance.BookNest.SectionTitle" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/view_library_button"
+                        style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:minWidth="0dp"
+                        android:text="@string/view_all" android:textSize="@dimen/text_button" />
+                </LinearLayout>
+                <androidx.recyclerview.widget.RecyclerView android:id="@+id/continue_list"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:clipToPadding="false" android:paddingStart="@dimen/spacing_16"
+                    android:paddingTop="@dimen/spacing_4" android:paddingEnd="@dimen/spacing_8"
+                    android:paddingBottom="@dimen/spacing_8" />
+            </LinearLayout>
+
+            <com.google.android.material.card.MaterialCardView android:id="@+id/my_library_card"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/spacing_16" android:layout_marginTop="@dimen/spacing_8"
+                android:layout_marginEnd="@dimen/spacing_16" android:layout_marginBottom="@dimen/spacing_16"
+                android:clickable="true" android:focusable="true" app:cardBackgroundColor="@color/orange_soft"
+                app:cardCornerRadius="@dimen/corner_radius_medium" app:cardElevation="0dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center_vertical" android:minHeight="64dp" android:orientation="horizontal"
+                    android:paddingStart="@dimen/spacing_12" android:paddingEnd="@dimen/spacing_12">
+                    <ImageView android:layout_width="36dp" android:layout_height="36dp"
+                        android:contentDescription="@null" android:padding="@dimen/spacing_6"
+                        android:src="@drawable/ic_library_24" />
                     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/spacing_12" android:layout_weight="1"
+                        android:layout_marginStart="@dimen/spacing_8" android:layout_weight="1"
                         android:orientation="vertical">
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                             android:text="@string/my_library_title"
                             android:textAppearance="@style/TextAppearance.BookNest.BookTitle" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_4"
+                            android:ellipsize="end" android:maxLines="1"
                             android:text="@string/my_library_home_hint"
                             android:textAppearance="@style/TextAppearance.BookNest.Author"
                             android:textColor="@color/text_secondary_light" />
@@ -122,126 +122,22 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <LinearLayout android:id="@+id/continue_section"
+            <com.google.android.material.card.MaterialCardView android:id="@+id/home_empty_state"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="vertical" android:visibility="gone">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/spacing_20"
-                    android:layout_marginTop="@dimen/spacing_16"
-                    android:layout_marginEnd="@dimen/spacing_12" android:gravity="center_vertical"
-                    android:orientation="horizontal">
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                        android:layout_weight="1" android:ellipsize="end" android:maxLines="1"
-                        android:text="@string/continue_reading"
-                        android:textAppearance="@style/TextAppearance.BookNest.SectionTitle" />
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/view_library_button"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:minWidth="0dp" android:paddingStart="@dimen/spacing_8"
-                        android:paddingEnd="@dimen/spacing_8" android:text="@string/view_all"
-                        android:textSize="@dimen/text_button" />
-                </LinearLayout>
-                <androidx.recyclerview.widget.RecyclerView android:id="@+id/continue_list"
-                    android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:clipToPadding="false" android:paddingStart="@dimen/spacing_20"
-                    android:paddingTop="@dimen/spacing_4" android:paddingEnd="@dimen/spacing_8"
-                    android:paddingBottom="@dimen/spacing_8" />
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/spacing_20"
-                android:layout_marginTop="@dimen/spacing_16"
-                android:layout_marginEnd="@dimen/spacing_20"
-                android:text="@string/categories"
-                android:textAppearance="@style/TextAppearance.BookNest.SectionTitle"
-                android:textColor="@color/text_primary_light"
-                android:textStyle="bold" />
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/category_list"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_8"
-                android:clipToPadding="false"
-                android:paddingStart="@dimen/spacing_20"
-                android:paddingEnd="@dimen/spacing_12" />
-
-            <LinearLayout
-                android:id="@+id/book_sections"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/spacing_20" android:layout_marginTop="@dimen/spacing_16"
-                    android:layout_marginEnd="@dimen/spacing_12" android:gravity="center_vertical"
-                    android:orientation="horizontal">
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                        android:layout_weight="1" android:ellipsize="end" android:maxLines="1"
-                        android:text="@string/recent_books"
-                        android:textAppearance="@style/TextAppearance.BookNest.SectionTitle"
-                        android:textColor="@color/text_primary_light" />
-                    <com.google.android.material.button.MaterialButton android:id="@+id/view_all_recent"
-                        style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" android:minWidth="0dp"
-                        android:paddingStart="@dimen/spacing_8" android:paddingEnd="@dimen/spacing_8"
-                        android:text="@string/view_all" android:textSize="@dimen/text_button" />
-                </LinearLayout>
-                <androidx.recyclerview.widget.RecyclerView android:id="@+id/recent_list"
-                    android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:clipToPadding="false" android:paddingStart="@dimen/spacing_20"
-                    android:paddingTop="@dimen/spacing_4" android:paddingEnd="@dimen/spacing_8"
-                    android:paddingBottom="@dimen/spacing_8" />
-
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/spacing_20" android:layout_marginTop="@dimen/spacing_16"
-                    android:layout_marginEnd="@dimen/spacing_12" android:gravity="center_vertical"
-                    android:orientation="horizontal">
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                        android:layout_weight="1" android:ellipsize="end" android:maxLines="1"
-                        android:text="@string/explore_books"
-                        android:textAppearance="@style/TextAppearance.BookNest.SectionTitle"
-                        android:textColor="@color/text_primary_light" />
-                    <com.google.android.material.button.MaterialButton android:id="@+id/view_all_explore"
-                        style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" android:minWidth="0dp"
-                        android:paddingStart="@dimen/spacing_8" android:paddingEnd="@dimen/spacing_8"
-                        android:text="@string/view_all" android:textSize="@dimen/text_button" />
-                </LinearLayout>
-                <androidx.recyclerview.widget.RecyclerView android:id="@+id/explore_list"
-                    android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:clipToPadding="false" android:paddingStart="@dimen/spacing_20"
-                    android:paddingTop="@dimen/spacing_4" android:paddingEnd="@dimen/spacing_8"
-                    android:paddingBottom="@dimen/spacing_8" />
-            </LinearLayout>
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/home_empty_state"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_margin="@dimen/spacing_20"
-                android:visibility="gone"
-                app:cardBackgroundColor="@color/surface_card"
-                app:cardCornerRadius="@dimen/corner_radius_large">
+                android:layout_margin="@dimen/spacing_16" android:visibility="gone"
+                app:cardBackgroundColor="@color/surface_card" app:cardCornerRadius="@dimen/corner_radius_large">
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:gravity="center" android:padding="@dimen/spacing_32"
+                    android:gravity="center" android:padding="@dimen/spacing_24"
                     android:text="@string/home_empty_message"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    android:textAppearance="@style/TextAppearance.BookNest.Body" />
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <com.google.android.material.progressindicator.CircularProgressIndicator
-        android:id="@+id/progress"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:contentDescription="@string/loading"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
+    <com.google.android.material.progressindicator.CircularProgressIndicator android:id="@+id/progress"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:contentDescription="@string/loading" app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <LinearLayout android:id="@+id/error_state" android:layout_width="wrap_content"
@@ -250,7 +146,8 @@
         app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/catalog_load_error" android:textAppearance="?attr/textAppearanceBodyLarge" />
+            android:text="@string/catalog_load_error"
+            android:textAppearance="@style/TextAppearance.BookNest.Body" />
         <com.google.android.material.button.MaterialButton android:id="@+id/retry_button"
             android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_12" android:text="@string/retry" />

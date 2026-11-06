@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
         android:name=".BookNestApplication"
@@ -16,6 +17,16 @@
         <activity android:name=".ui.reader.ReaderActivity" android:exported="false" />
         <activity android:name=".ui.user.MyLibraryActivity" android:exported="false" />
         <activity android:name=".ui.user.BookDetailActivity" android:exported="false" />
+        <activity android:name=".ui.user.SearchActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.user.PersonalInfoActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.user.PreferencesActivity" android:exported="false" />
+        <activity android:name=".ui.user.SecurityActivity" android:exported="false" />
+        <activity android:name=".ui.user.LanguageActivity" android:exported="false" />
+        <activity android:name=".ui.user.AppearanceActivity" android:exported="false" />
+        <activity android:name=".ui.user.HelpCenterActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.admin.GutendexImportActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.admin.BookEditorActivity" android:exported="false"
@@ -29,11 +40,15 @@
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.auth.RegisterActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.auth.WelcomeActivity" android:exported="false" />
         <activity android:name=".ui.auth.LoginActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.auth.ResetPasswordActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.auth.SplashActivity"
-            android:exported="true">
+            android:exported="true"
+            android:theme="@style/Theme.BookNest.Starting">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

@@ -20,27 +20,29 @@
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/search_layout" style="@style/Widget.Material3.TextInputLayout.FilledBox"
-        android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_width="0dp" android:layout_height="52dp"
         android:layout_marginStart="@dimen/spacing_16" android:layout_marginTop="@dimen/spacing_12"
-        android:layout_marginEnd="@dimen/spacing_16" android:hint="@string/search_published_books"
+        android:layout_marginEnd="@dimen/spacing_16"
         app:boxBackgroundColor="@color/surface_card"
         app:boxCornerRadiusBottomEnd="@dimen/corner_radius_large"
         app:boxCornerRadiusBottomStart="@dimen/corner_radius_large"
         app:boxCornerRadiusTopEnd="@dimen/corner_radius_large"
         app:boxCornerRadiusTopStart="@dimen/corner_radius_large"
         app:boxStrokeWidth="0dp" app:boxStrokeWidthFocused="0dp"
-        app:endIconDrawable="@drawable/ic_search_24" app:endIconMode="custom"
-        app:startIconDrawable="@drawable/ic_search_24" app:layout_constraintEnd_toEndOf="parent"
+        app:startIconDrawable="@drawable/ic_search_20" app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/subtitle">
         <com.google.android.material.textfield.TextInputEditText android:id="@+id/search_input"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:imeOptions="actionSearch" android:inputType="text" android:maxLines="1" />
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:clickable="true" android:cursorVisible="false" android:focusable="false"
+            android:hint="@string/search_published_books" android:inputType="text"
+            android:maxLines="1" android:minHeight="0dp" android:paddingTop="0dp"
+            android:paddingBottom="0dp" android:textSize="@dimen/text_body" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <androidx.recyclerview.widget.RecyclerView android:id="@+id/category_list"
         android:layout_width="0dp" android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_8" android:clipToPadding="false"
-        android:paddingStart="@dimen/spacing_20" android:paddingEnd="@dimen/spacing_12"
+        android:paddingStart="@dimen/spacing_16" android:paddingEnd="@dimen/spacing_8"
         app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/search_layout" />
 

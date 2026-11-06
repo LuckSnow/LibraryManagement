@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/background_cream" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="@dimen/spacing_16">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="48dp"
+            android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageButton android:id="@+id/back_button" style="@style/Widget.BookNest.IconButton"
+                android:contentDescription="@string/back" android:src="@drawable/ic_arrow_back_24" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:text="@string/preferences_title"
+                android:textAppearance="@style/TextAppearance.BookNest.ScreenTitle" android:textStyle="bold" />
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_16" android:text="@string/general_group"
+            android:textAppearance="@style/TextAppearance.BookNest.BookTitle" android:textStyle="bold" />
+        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/wifi_only_switch"
+            android:layout_width="match_parent" android:layout_height="56dp"
+            android:text="@string/wifi_only_download" android:textSize="@dimen/text_body" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/clear_cache_button"
+            style="@style/Widget.Material3.Button.TextButton" android:layout_width="match_parent"
+            android:layout_height="52dp" android:gravity="start|center_vertical"
+            android:text="@string/clear_cache" android:textColor="@color/text_primary_light" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_16" android:text="@string/reading_group"
+            android:textAppearance="@style/TextAppearance.BookNest.BookTitle" android:textStyle="bold" />
+        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/reader_dark_switch"
+            android:layout_width="match_parent" android:layout_height="56dp"
+            android:text="@string/reader_dark_preference" android:textSize="@dimen/text_body" />
+        <TextView android:id="@+id/font_size_label" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="@dimen/spacing_8"
+            android:textAppearance="@style/TextAppearance.BookNest.Body" />
+        <SeekBar android:id="@+id/font_size_seek" android:layout_width="match_parent"
+            android:layout_height="48dp" android:max="14" android:min="0" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

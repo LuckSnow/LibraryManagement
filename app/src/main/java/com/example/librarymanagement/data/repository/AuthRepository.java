@@ -153,12 +153,61 @@ public final class AuthRepository {
         }, callback);
     }
 
+    public void resetUserPassword(String email, char[] newPassword,
+                                  ResultCallback<User, AuthError> callback) {
+        char[] newCopy = copyPassword(newPassword);
+        execute(() -> {
+            try {
+                String normalizedEmail = normalizeEmail(email);
+                if (normalizedEmail.isEmpty() || newCopy.length == 0) {
+                    return Result.failure(AuthError.EMPTY_FIELDS);
+                }
+                if (!EMAIL_PATTERN.matcher(normalizedEmail).matches()) {
+                    return Result.failure(AuthError.INVALID_EMAIL);
+                }
+                User user = userDao.findByEmail(normalizedEmail);
+                if (user == null) return Result.failure(AuthError.RESET_ACCOUNT_NOT_FOUND);
+                if (!ROLE_USER.equals(user.role)) {
+                    return Result.failure(AuthError.RESET_NOT_ALLOWED);
+                }
+                AuthError passwordError = validatePassword(newCopy);
+                if (passwordError != null) return Result.failure(passwordError);
+                PasswordHasher.PasswordData data = passwordHasher.hash(newCopy);
+                boolean updated = userDao.updatePassword(
+                        user.id, data.hash, data.salt, data.iterations, false);
+                return updated
+                        ? Result.success(userDao.findById(user.id))
+                        : Result.failure(AuthError.RESET_ACCOUNT_NOT_FOUND);
+            } catch (GeneralSecurityException cryptoFailure) {
+                return Result.failure(AuthError.CRYPTO_UNAVAILABLE);
+            } finally {
+                Arrays.fill(newCopy, '\0');
+            }
+        }, callback);
+    }
+
     public void findUserById(long userId, ResultCallback<User, AuthError> callback) {
         execute(() -> {
             User user = userDao.findById(userId);
             return user == null
                     ? Result.failure(AuthError.USER_NOT_FOUND)
                     : Result.success(user);
+        }, callback);
+    }
+
+    public void updateUserProfile(long userId, String fullName, String avatarUri,
+                                  ResultCallback<User, AuthError> callback) {
+        execute(() -> {
+            User user = userDao.findById(userId);
+            if (user == null) return Result.failure(AuthError.USER_NOT_FOUND);
+            if (!ROLE_USER.equals(user.role)) return Result.failure(AuthError.RESET_NOT_ALLOWED);
+            String normalizedName = normalizeName(fullName);
+            if (normalizedName.length() < 2 || normalizedName.length() > 100) {
+                return Result.failure(AuthError.INVALID_NAME);
+            }
+            return userDao.updateProfile(userId, normalizedName, avatarUri)
+                    ? Result.success(userDao.findById(userId))
+                    : Result.failure(AuthError.DATABASE_ERROR);
         }, callback);
     }
 
@@ -221,6 +270,8 @@ public final class AuthRepository {
         PASSWORD_UNCHANGED,
         DEMO_ADMIN_CONFIGURATION_MISSING,
         USER_NOT_FOUND,
+        RESET_ACCOUNT_NOT_FOUND,
+        RESET_NOT_ALLOWED,
         CRYPTO_UNAVAILABLE,
         DATABASE_ERROR
     }

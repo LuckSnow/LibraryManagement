@@ -7,7 +7,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 
 public final class DatabaseHelper extends SQLiteOpenHelper {
     public static final String DATABASE_NAME = "booknest.db";
-    public static final int DATABASE_VERSION = 4;
+    public static final int DATABASE_VERSION = 6;
 
     private static final String[] CURRENT_SCHEMA = {
             "CREATE TABLE users (" +
@@ -20,6 +20,7 @@ public final class DatabaseHelper extends SQLiteOpenHelper {
                     "role TEXT NOT NULL CHECK(role IN ('ADMIN','USER'))," +
                     "must_change_password INTEGER NOT NULL DEFAULT 0 " +
                     "CHECK(must_change_password IN (0,1))," +
+                    "avatar_uri TEXT," +
                     "created_at INTEGER NOT NULL)",
             "CREATE TABLE categories (" +
                     "id INTEGER PRIMARY KEY AUTOINCREMENT," +
@@ -80,6 +81,12 @@ public final class DatabaseHelper extends SQLiteOpenHelper {
                     "PRIMARY KEY(user_id, book_id)," +
                     "FOREIGN KEY(user_id, book_id) " +
                     "REFERENCES user_library(user_id, book_id) ON DELETE CASCADE)",
+            "CREATE TABLE search_history (" +
+                    "user_id INTEGER NOT NULL," +
+                    "keyword TEXT NOT NULL COLLATE NOCASE," +
+                    "searched_at INTEGER NOT NULL," +
+                    "PRIMARY KEY(user_id, keyword)," +
+                    "FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE)",
             "CREATE INDEX idx_books_published ON books(is_published, updated_at)",
             "CREATE INDEX idx_books_title ON books(title)",
             "CREATE INDEX idx_books_author ON books(author)",
@@ -87,7 +94,9 @@ public final class DatabaseHelper extends SQLiteOpenHelper {
                     "ON books(open_library_work_id)",
             "CREATE INDEX idx_book_categories_category ON book_categories(category_id)",
             "CREATE INDEX idx_favorites_book ON favorites(book_id)",
-            "CREATE INDEX idx_library_book ON user_library(book_id)"
+            "CREATE INDEX idx_library_book ON user_library(book_id)",
+            "CREATE INDEX idx_search_history_user_time " +
+                    "ON search_history(user_id, searched_at DESC)"
     };
 
     public DatabaseHelper(Context context) {
@@ -131,6 +140,21 @@ public final class DatabaseHelper extends SQLiteOpenHelper {
         if (migratedVersion < 4) {
             db.execSQL("ALTER TABLE books ADD COLUMN read_mime_type TEXT");
             migratedVersion = 4;
+        }
+        if (migratedVersion < 5) {
+            db.execSQL("CREATE TABLE search_history (" +
+                    "user_id INTEGER NOT NULL," +
+                    "keyword TEXT NOT NULL COLLATE NOCASE," +
+                    "searched_at INTEGER NOT NULL," +
+                    "PRIMARY KEY(user_id, keyword)," +
+                    "FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE)");
+            db.execSQL("CREATE INDEX idx_search_history_user_time " +
+                    "ON search_history(user_id, searched_at DESC)");
+            migratedVersion = 5;
+        }
+        if (migratedVersion < 6) {
+            db.execSQL("ALTER TABLE users ADD COLUMN avatar_uri TEXT");
+            migratedVersion = 6;
         }
         if (migratedVersion != newVersion) {
             throw new SQLiteException(

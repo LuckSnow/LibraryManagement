@@ -24,6 +24,8 @@ final class AuthErrorMessages {
                 return R.string.error_demo_admin_configuration;
             case CRYPTO_UNAVAILABLE: return R.string.error_security;
             case USER_NOT_FOUND: return R.string.error_session_expired;
+            case RESET_ACCOUNT_NOT_FOUND: return R.string.error_reset_account_not_found;
+            case RESET_NOT_ALLOWED: return R.string.error_reset_not_allowed;
             case DATABASE_ERROR:
             default: return R.string.error_database;
         }

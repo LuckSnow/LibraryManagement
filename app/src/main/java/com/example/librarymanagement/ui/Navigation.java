@@ -8,6 +8,8 @@ import com.example.librarymanagement.data.repository.AuthRepository;
 import com.example.librarymanagement.ui.admin.AdminHomeActivity;
 import com.example.librarymanagement.ui.auth.ChangePasswordActivity;
 import com.example.librarymanagement.ui.auth.LoginActivity;
+import com.example.librarymanagement.ui.auth.RegisterActivity;
+import com.example.librarymanagement.ui.auth.WelcomeActivity;
 import com.example.librarymanagement.ui.user.UserHomeActivity;
 
 public final class Navigation {
@@ -16,6 +18,14 @@ public final class Navigation {
 
     public static void openLogin(Activity activity) {
         openCleared(activity, LoginActivity.class);
+    }
+
+    public static void openWelcome(Activity activity) {
+        openCleared(activity, WelcomeActivity.class);
+    }
+
+    public static void openRegister(Activity activity) {
+        openCleared(activity, RegisterActivity.class);
     }
 
     public static void openChangePassword(Activity activity) {

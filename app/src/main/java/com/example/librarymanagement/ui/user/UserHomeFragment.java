@@ -4,7 +4,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.inputmethod.EditorInfo;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -61,21 +60,12 @@ public final class UserHomeFragment extends Fragment {
         binding.continueList.setLayoutManager(new LinearLayoutManager(
                 requireContext(), LinearLayoutManager.HORIZONTAL, false));
         binding.continueList.setAdapter(continueAdapter);
-        binding.accountButton.setOnClickListener(view -> host().openSettings());
+        binding.searchButton.setOnClickListener(view -> host().openSearch(""));
         binding.myLibraryCard.setOnClickListener(view -> host().openMyLibrary());
         binding.viewLibraryButton.setOnClickListener(view -> host().openMyLibrary());
         binding.retryButton.setOnClickListener(view -> loadHome());
         binding.viewAllRecent.setOnClickListener(view -> host().openDiscover("", null));
         binding.viewAllExplore.setOnClickListener(view -> host().openDiscover("", null));
-        binding.searchInput.setOnEditorActionListener((view, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                host().openDiscover(text(binding.searchInput), null);
-                return true;
-            }
-            return false;
-        });
-        binding.searchLayout.setEndIconOnClickListener(view ->
-                host().openDiscover(text(binding.searchInput), null));
         return binding.getRoot();
     }
 
@@ -96,7 +86,6 @@ public final class UserHomeFragment extends Fragment {
                 return;
             }
             LibraryRepository.HomeData data = result.value;
-            binding.welcome.setText(getString(R.string.home_greeting, data.user.fullName));
             categoryAdapter.submit(data.categories, null);
             recentAdapter.submit(data.recentBooks, data.favoriteIds);
             exploreAdapter.submit(data.exploreBooks, data.favoriteIds);
@@ -138,10 +127,6 @@ public final class UserHomeFragment extends Fragment {
 
     private UserHomeActivity host() {
         return (UserHomeActivity) requireActivity();
-    }
-
-    private static String text(android.widget.EditText input) {
-        return input.getText() == null ? "" : input.getText().toString().trim();
     }
 
     @Override

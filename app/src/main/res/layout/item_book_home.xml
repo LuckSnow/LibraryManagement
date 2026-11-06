@@ -34,18 +34,18 @@
                 android:layout_width="@dimen/minimum_touch_target"
                 android:layout_height="@dimen/minimum_touch_target"
                 android:layout_gravity="top|end"
-                android:layout_margin="@dimen/spacing_6"
+                android:layout_margin="@dimen/spacing_4"
                 android:background="@drawable/bg_favorite_button"
-                android:padding="@dimen/spacing_10"
+                android:padding="14dp"
                 android:scaleType="centerInside" />
         </FrameLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="96dp"
+            android:minHeight="84dp"
             android:orientation="vertical"
-            android:padding="@dimen/spacing_10">
+            android:padding="@dimen/spacing_8">
 
             <TextView
                 android:id="@+id/book_title"
@@ -70,7 +70,7 @@
                 android:id="@+id/tag_row"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_8"
+                android:layout_marginTop="@dimen/spacing_6"
                 app:chipSpacingHorizontal="@dimen/spacing_4"
                 app:chipSpacingVertical="@dimen/spacing_4"
                 app:singleLine="false">

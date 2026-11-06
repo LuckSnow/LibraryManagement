@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/root"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/background_cream">
+    <ImageButton android:id="@+id/back_button" style="@style/Widget.BookNest.IconButton"
+        android:contentDescription="@string/back" android:src="@drawable/ic_arrow_back_24"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" />
+    <TextView android:id="@+id/title" android:layout_width="0dp" android:layout_height="48dp"
+        android:gravity="center_vertical" android:text="@string/help_center_title"
+        android:textAppearance="@style/TextAppearance.BookNest.ScreenTitle" android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toEndOf="@id/back_button"
+        app:layout_constraintTop_toTopOf="parent" />
+    <com.google.android.material.textfield.TextInputLayout android:id="@+id/search_layout"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox" android:layout_width="0dp"
+        android:layout_height="52dp" android:layout_marginStart="@dimen/spacing_16"
+        android:layout_marginTop="@dimen/spacing_8" android:layout_marginEnd="@dimen/spacing_16"
+        app:startIconDrawable="@drawable/ic_search_20" app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/title">
+        <com.google.android.material.textfield.TextInputEditText android:id="@+id/search_input"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:hint="@string/search_faq" android:inputType="text" android:maxLines="1"
+            android:minHeight="0dp" android:paddingTop="0dp" android:paddingBottom="0dp"
+            android:textSize="@dimen/text_body" />
+    </com.google.android.material.textfield.TextInputLayout>
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/faq_list"
+        android:layout_width="0dp" android:layout_height="0dp" android:clipToPadding="false"
+        android:padding="@dimen/spacing_16" app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/search_layout" />
+    <TextView android:id="@+id/empty_message" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:text="@string/faq_empty"
+        android:textAppearance="@style/TextAppearance.BookNest.Body" android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/search_layout" />
+</androidx.constraintlayout.widget.ConstraintLayout>

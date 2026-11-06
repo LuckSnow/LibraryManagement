@@ -2,10 +2,14 @@ package com.example.librarymanagement.data.repository;
 
 import android.content.Context;
 import android.net.Uri;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.util.Log;
 
 import com.example.librarymanagement.data.local.model.Book;
 import com.example.librarymanagement.domain.ReaderEligibility;
+import com.example.librarymanagement.domain.AppPreferences;
 import com.example.librarymanagement.util.AppExecutors;
 import com.example.librarymanagement.util.Result;
 import com.example.librarymanagement.util.ResultCallback;
@@ -50,10 +54,12 @@ public final class ReaderContentRepository {
     private static final int MAX_REDIRECTS = 5;
 
     private final File cacheDirectory;
+    private final Context context;
     private final AppExecutors executors;
 
     public ReaderContentRepository(Context context, AppExecutors executors) {
-        cacheDirectory = new File(context.getApplicationContext().getCacheDir(), "epub");
+        this.context = context.getApplicationContext();
+        cacheDirectory = new File(this.context.getCacheDir(), "epub");
         this.executors = executors;
     }
 
@@ -108,6 +114,9 @@ public final class ReaderContentRepository {
                 if (!cached.delete()) Log.w(LOG_TAG, "cache delete failed bookId=" + book.id);
             }
         }
+        if (new AppPreferences(context).wifiOnly() && !isOnWifi()) {
+            throw new ReaderContentException(ContentError.WIFI_REQUIRED);
+        }
         File partial = new File(cacheDirectory, "book-" + book.id + ".epub.part");
         if (partial.exists() && !partial.delete()) {
             throw new ReaderContentException(ContentError.CACHE_ERROR);
@@ -132,6 +141,16 @@ public final class ReaderContentRepository {
                 Log.w(LOG_TAG, "partial cache delete failed bookId=" + book.id);
             }
         }
+    }
+
+    private boolean isOnWifi() {
+        ConnectivityManager manager = context.getSystemService(ConnectivityManager.class);
+        if (manager == null) return false;
+        Network active = manager.getActiveNetwork();
+        NetworkCapabilities capabilities = active == null
+                ? null : manager.getNetworkCapabilities(active);
+        return capabilities != null && (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+                || capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET));
     }
 
     private static void download(String sourceUrl, Long gutenbergId, File destination)
@@ -373,7 +392,7 @@ public final class ReaderContentRepository {
         INVALID_URL, DNS, CONNECTION, CONNECT_TIMEOUT, READ_TIMEOUT, SSL, NETWORK,
         HTTP_FORBIDDEN, HTTP_RATE_LIMIT, HTTP_SERVER_ERROR, HTTP_ERROR,
         INVALID_REDIRECT, UNSAFE_REDIRECT, TOO_MANY_REDIRECTS, REDIRECT_LOOP,
-        TOO_LARGE, INVALID_CONTENT_TYPE, INVALID_EPUB, CACHE_ERROR
+        TOO_LARGE, INVALID_CONTENT_TYPE, INVALID_EPUB, CACHE_ERROR, WIFI_REQUIRED
     }
 
     public static final class EpubDocument {

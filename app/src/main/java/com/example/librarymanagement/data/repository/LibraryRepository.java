@@ -7,11 +7,13 @@ import com.example.librarymanagement.data.local.dao.BookDao;
 import com.example.librarymanagement.data.local.dao.CategoryDao;
 import com.example.librarymanagement.data.local.dao.FavoriteDao;
 import com.example.librarymanagement.data.local.dao.ReadingProgressDao;
+import com.example.librarymanagement.data.local.dao.SearchHistoryDao;
 import com.example.librarymanagement.data.local.dao.UserLibraryDao;
 import com.example.librarymanagement.data.local.model.Book;
 import com.example.librarymanagement.data.local.model.Category;
 import com.example.librarymanagement.data.local.model.LibraryBook;
 import com.example.librarymanagement.data.local.model.ReadingProgress;
+import com.example.librarymanagement.data.local.model.SearchHistory;
 import com.example.librarymanagement.data.local.model.User;
 import com.example.librarymanagement.domain.AuthorizationGuard;
 import com.example.librarymanagement.domain.ReaderEligibility;
@@ -35,12 +37,14 @@ public final class LibraryRepository {
     private final FavoriteDao favorites;
     private final UserLibraryDao library;
     private final ReadingProgressDao progress;
+    private final SearchHistoryDao searchHistory;
     private final AuthorizationGuard authorizationGuard;
     private final AppExecutors executors;
 
     public LibraryRepository(BookDao books, CategoryDao categories,
                              BookCategoryDao bookCategories, FavoriteDao favorites,
                              UserLibraryDao library, ReadingProgressDao progress,
+                             SearchHistoryDao searchHistory,
                              AuthorizationGuard authorizationGuard,
                              AppExecutors executors) {
         this.books = books;
@@ -49,6 +53,7 @@ public final class LibraryRepository {
         this.favorites = favorites;
         this.library = library;
         this.progress = progress;
+        this.searchHistory = searchHistory;
         this.authorizationGuard = authorizationGuard;
         this.executors = executors;
     }
@@ -69,6 +74,45 @@ public final class LibraryRepository {
         executeUser(user -> Result.success(new BookListData(
                 books.searchPublishedBooks(normalized, categoryId),
                 favorites.listBookIdsForUser(user.id), categories.listAll())), callback);
+    }
+
+    public void searchPublished(String query,
+                                ResultCallback<BookListData, LibraryError> callback) {
+        String normalized = normalizeQuery(query);
+        executeUser(user -> Result.success(new BookListData(
+                books.searchPublishedBooks(normalized),
+                favorites.listBookIdsForUser(user.id), Collections.emptyList())), callback);
+    }
+
+    public void listSearchHistory(
+            ResultCallback<List<SearchHistory>, LibraryError> callback) {
+        executeUser(user -> Result.success(searchHistory.listForUser(user.id)), callback);
+    }
+
+    public void saveSearchHistory(String query,
+                                  ResultCallback<Boolean, LibraryError> callback) {
+        String normalized = normalizeQuery(query);
+        executeUser(user -> {
+            if (normalized.isEmpty()) return Result.success(false);
+            searchHistory.save(user.id, normalized, System.currentTimeMillis());
+            return Result.success(true);
+        }, callback);
+    }
+
+    public void deleteSearchHistory(String query,
+                                    ResultCallback<Boolean, LibraryError> callback) {
+        String normalized = normalizeQuery(query);
+        executeUser(user -> {
+            if (!normalized.isEmpty()) searchHistory.delete(user.id, normalized);
+            return Result.success(true);
+        }, callback);
+    }
+
+    public void clearSearchHistory(ResultCallback<Boolean, LibraryError> callback) {
+        executeUser(user -> {
+            searchHistory.clear(user.id);
+            return Result.success(true);
+        }, callback);
     }
 
     public void listFavorites(ResultCallback<BookListData, LibraryError> callback) {

@@ -105,6 +105,10 @@ public final class UserHomeActivity extends UserProtectedActivity {
         startActivity(new Intent(this, MyLibraryActivity.class));
     }
 
+    public void openSearch(String query) {
+        startActivity(SearchActivity.createIntent(this, query));
+    }
+
     private void showFragment(Fragment fragment) {
         getSupportFragmentManager().beginTransaction()
                 .replace(R.id.user_content, fragment)

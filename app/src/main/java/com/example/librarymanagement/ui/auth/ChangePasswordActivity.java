@@ -16,6 +16,7 @@ import com.example.librarymanagement.ui.UiUtils;
 import java.util.Arrays;
 
 public final class ChangePasswordActivity extends AppCompatActivity {
+    public static final String EXTRA_SETTINGS_MODE = "settings_mode";
     private ActivityChangePasswordBinding binding;
     private BookNestApplication application;
 
@@ -24,16 +25,23 @@ public final class ChangePasswordActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityChangePasswordBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        UiUtils.applySystemBars(this, binding.getRoot());
+        UiUtils.applySystemBarsAndIme(this, binding.getRoot());
         application = (BookNestApplication) getApplication();
         if (!application.sessionManager().hasSession()) {
             Navigation.openLogin(this);
             return;
         }
+        binding.backButton.setOnClickListener(view -> getOnBackPressedDispatcher().onBackPressed());
+        UiUtils.keepVisibleOnFocus(binding.getRoot(), binding.currentInput,
+                binding.newInput, binding.confirmInput);
         binding.changeButton.setOnClickListener(view -> changePassword());
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
+                if (getIntent().getBooleanExtra(EXTRA_SETTINGS_MODE, false)) {
+                    finish();
+                    return;
+                }
                 application.sessionManager().clear();
                 Navigation.openLogin(ChangePasswordActivity.this);
             }
@@ -66,7 +74,8 @@ public final class ChangePasswordActivity extends AppCompatActivity {
                 return;
             }
             Toast.makeText(this, R.string.password_change_success, Toast.LENGTH_LONG).show();
-            Navigation.routeAuthenticated(this, result.value);
+            if (getIntent().getBooleanExtra(EXTRA_SETTINGS_MODE, false)) finish();
+            else Navigation.routeAuthenticated(this, result.value);
         });
     }
 

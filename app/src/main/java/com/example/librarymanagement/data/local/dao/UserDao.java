@@ -95,6 +95,15 @@ public final class UserDao {
                 "users", values, "id = ?", new String[]{String.valueOf(userId)}) == 1;
     }
 
+    public boolean updateProfile(long userId, String fullName, String avatarUri) {
+        ContentValues values = new ContentValues();
+        values.put("full_name", fullName);
+        if (avatarUri == null || avatarUri.trim().isEmpty()) values.putNull("avatar_uri");
+        else values.put("avatar_uri", avatarUri);
+        return databaseHelper.getWritableDatabase().update(
+                "users", values, "id = ?", new String[]{String.valueOf(userId)}) == 1;
+    }
+
     private User findOne(String selection, String[] args) {
         SQLiteDatabase db = databaseHelper.getReadableDatabase();
         try (Cursor cursor = db.query("users", null, selection, args,

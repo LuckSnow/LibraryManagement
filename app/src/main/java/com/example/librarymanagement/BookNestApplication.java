@@ -9,6 +9,7 @@ import com.example.librarymanagement.data.local.dao.BookCategoryDao;
 import com.example.librarymanagement.data.local.dao.CategoryDao;
 import com.example.librarymanagement.data.local.dao.FavoriteDao;
 import com.example.librarymanagement.data.local.dao.ReadingProgressDao;
+import com.example.librarymanagement.data.local.dao.SearchHistoryDao;
 import com.example.librarymanagement.data.local.dao.UserLibraryDao;
 import com.example.librarymanagement.data.local.model.User;
 import com.example.librarymanagement.data.repository.AuthRepository;
@@ -20,6 +21,7 @@ import com.example.librarymanagement.data.repository.GutendexRecommendationCache
 import com.example.librarymanagement.data.repository.LibraryRepository;
 import com.example.librarymanagement.data.repository.ReaderContentRepository;
 import com.example.librarymanagement.domain.AuthorizationGuard;
+import com.example.librarymanagement.domain.AppPreferences;
 import com.example.librarymanagement.domain.PasswordHasher;
 import com.example.librarymanagement.domain.SessionManager;
 import com.example.librarymanagement.util.AppExecutors;
@@ -45,6 +47,7 @@ public final class BookNestApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        new AppPreferences(this).applySavedAppearance();
         DatabaseHelper databaseHelper = new DatabaseHelper(this);
         AppExecutors executors = AppExecutors.getInstance();
         authRepository = new AuthRepository(
@@ -78,6 +81,7 @@ public final class BookNestApplication extends Application {
                 new BookDao(databaseHelper), new CategoryDao(databaseHelper),
                 new BookCategoryDao(databaseHelper), new FavoriteDao(databaseHelper),
                 new UserLibraryDao(databaseHelper), new ReadingProgressDao(databaseHelper),
+                new SearchHistoryDao(databaseHelper),
                 authorizationGuard, executors);
         readerContentRepository = new ReaderContentRepository(this, executors);
     }

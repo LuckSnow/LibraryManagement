@@ -14,6 +14,12 @@
 
     <style name="Theme.LibraryManagement" parent="Base.Theme.LibraryManagement" />
 
+    <style name="Theme.BookNest.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/background_cream</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_booknest_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.LibraryManagement</item>
+    </style>
+
     <style name="TextAppearance.BookNest.BottomNavigation"
         parent="TextAppearance.Material3.LabelSmall">
         <item name="android:textSize">@dimen/text_bottom_navigation</item>
@@ -46,6 +52,13 @@
     <style name="TextAppearance.BookNest.Body"
         parent="TextAppearance.Material3.BodyMedium">
         <item name="android:textSize">@dimen/text_body</item>
+    </style>
+
+    <style name="TextAppearance.BookNest.AuthTitle"
+        parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_primary_light</item>
     </style>
 
     <style name="ShapeAppearanceOverlay.BookNest" parent="">

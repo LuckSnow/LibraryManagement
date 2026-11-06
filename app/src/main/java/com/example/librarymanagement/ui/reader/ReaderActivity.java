@@ -396,6 +396,7 @@ public final class ReaderActivity extends UserProtectedActivity {
     private int contentErrorMessage(ReaderContentRepository.ContentError error) {
         if (error == null) return R.string.reader_load_error;
         switch (error) {
+            case WIFI_REQUIRED: return R.string.reader_wifi_required;
             case DNS: return R.string.reader_dns_error;
             case CONNECTION: return R.string.reader_connection_error;
             case CONNECT_TIMEOUT: return R.string.reader_connect_timeout;

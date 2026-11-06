@@ -57,8 +57,8 @@ final class HomeBookAdapter extends RecyclerView.Adapter<HomeBookAdapter.BookHol
             availableWidth = parent.getResources().getDisplayMetrics().widthPixels
                     - horizontalPadding;
         }
-        int minWidth = dp(parent, 128);
-        int maxWidth = dp(parent, 164);
+        int minWidth = dp(parent, 120);
+        int maxWidth = dp(parent, 156);
         int responsiveWidth = Math.round(availableWidth * 0.44f);
         ViewGroup.LayoutParams params = binding.getRoot().getLayoutParams();
         params.width = Math.max(minWidth, Math.min(maxWidth, responsiveWidth));

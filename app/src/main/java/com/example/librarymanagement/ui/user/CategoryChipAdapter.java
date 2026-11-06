@@ -52,9 +52,11 @@ final class CategoryChipAdapter
         } else {
             holder.binding.categoryButton.setText(category.name);
         }
+        holder.binding.getRoot().setContentDescription(
+                holder.binding.categoryButton.getText());
         holder.binding.categoryButton.setChecked(allItem
                 ? selectedId == null : Long.valueOf(category.id).equals(selectedId));
-        holder.binding.categoryButton.setOnClickListener(view -> {
+        holder.binding.getRoot().setOnClickListener(view -> {
             selectedId = category == null ? null : category.id;
             notifyDataSetChanged();
             listener.onCategorySelected(selectedId);

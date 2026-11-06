@@ -4,7 +4,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.inputmethod.EditorInfo;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -66,14 +65,10 @@ public final class DiscoverFragment extends Fragment implements BookGridAdapter.
                 requireContext(), LinearLayoutManager.HORIZONTAL, false));
         binding.categoryList.setAdapter(categoryAdapter);
         binding.retryButton.setOnClickListener(view -> search());
-        binding.searchInput.setOnEditorActionListener((view, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                search();
-                return true;
-            }
-            return false;
-        });
-        binding.searchLayout.setEndIconOnClickListener(view -> search());
+        View.OnClickListener openSearch = view -> ((UserHomeActivity) requireActivity())
+                .openSearch(text(binding.searchInput));
+        binding.searchLayout.setOnClickListener(openSearch);
+        binding.searchInput.setOnClickListener(openSearch);
         search();
         return binding.getRoot();
     }
