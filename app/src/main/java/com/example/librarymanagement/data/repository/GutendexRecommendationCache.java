@@ -20,7 +20,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 /** Stores only lightweight Gutendex recommendation metadata in app-private cache. */
@@ -62,18 +61,12 @@ public final class GutendexRecommendationCache {
         for (GutendexBookDto book : source) {
             if (output.size() >= MAX_BOOKS) break;
             if (book == null || book.id <= 0L || !ids.add(book.id)) continue;
-            GutendexRepository.EbookSource epub = GutendexRepository.selectReadableSource(book);
-            if (epub == null) {
-                ids.remove(book.id);
-                continue;
-            }
-            output.add(lightweightCopy(book, epub));
+            output.add(lightweightCopy(book));
         }
         return output;
     }
 
-    private static GutendexBookDto lightweightCopy(
-            GutendexBookDto source, GutendexRepository.EbookSource epub) {
+    private static GutendexBookDto lightweightCopy(GutendexBookDto source) {
         GutendexBookDto copy = new GutendexBookDto();
         copy.id = source.id;
         copy.title = source.title;
@@ -83,18 +76,8 @@ public final class GutendexRecommendationCache {
         copy.authors = copyPeople(source.authors);
         copy.languages = source.languages == null
                 ? new ArrayList<>() : new ArrayList<>(source.languages);
-        Map<String, String> formats = new LinkedHashMap<>();
-        formats.put(epub.mimeType, epub.url);
-        String cover = GutendexRepository.coverUrl(source);
-        if (cover != null && source.formats != null) {
-            for (Map.Entry<String, String> entry : source.formats.entrySet()) {
-                if (cover.equals(entry.getValue())) {
-                    formats.put(entry.getKey(), cover);
-                    break;
-                }
-            }
-        }
-        copy.formats = formats;
+        copy.formats = source.formats == null
+                ? new LinkedHashMap<>() : new LinkedHashMap<>(source.formats);
         return copy;
     }
 

@@ -42,7 +42,6 @@ public final class GutendexRepository {
     public static final String BASE_URL = "https://gutendex.com/";
     private static final int MAX_QUERY_LENGTH = 200;
     private static final int MAX_DESCRIPTION_LENGTH = 5000;
-    private static final String EPUB_MIME_TYPE = "application/epub+zip";
 
     private final GutendexApi api;
     private final BookDao books;
@@ -119,7 +118,7 @@ public final class GutendexRepository {
                     Response<GutendexSearchResponse> response = api.searchBooks(
                             idQuery || normalizedQuery.isEmpty() ? null : normalizedQuery,
                             idQuery ? normalizedQuery : null,
-                            EPUB_MIME_TYPE,
+                            null,
                             requestedPage).execute();
                     if (!response.isSuccessful()) {
                         GutendexError httpError = classifyHttpError(response.code());
@@ -204,10 +203,10 @@ public final class GutendexRepository {
         }, callback);
     }
 
-    public void importDraft(PreviewData preview, boolean rightsConfirmed,
+    public void importDraft(PreviewData preview,
                             ResultCallback<Book, GutendexError> callback) {
         requireAdmin(() -> {
-            if (preview == null || !preview.importable || !rightsConfirmed
+            if (preview == null || !preview.importable
                     || preview.book.id <= 0L || normalize(preview.book.title).isEmpty()) {
                 callback.onResult(Result.failure(GutendexError.INVALID_BOOK));
                 return;
@@ -219,12 +218,14 @@ public final class GutendexRepository {
                         result = Result.failure(GutendexError.DUPLICATE_BOOK);
                     } else {
                         long now = System.currentTimeMillis();
+                        EbookSource source = preview.ebookSource;
+                        boolean readable = source != null;
                         Book draft = new Book(
                                 0L,
                                 preview.book.id,
                                 null,
                                 null,
-                                true,
+                                readable,
                                 false,
                                 normalize(preview.book.title),
                                 joinAuthors(preview.book.authors),
@@ -232,11 +233,11 @@ public final class GutendexRepository {
                                 coverUrl(preview.book),
                                 firstValue(preview.book.languages),
                                 Math.max(0, preview.book.downloadCount),
-                                preview.ebookSource.format,
-                                preview.ebookSource.url,
-                                preview.ebookSource.mimeType,
-                                "APPROVED",
-                                true,
+                                readable ? source.format : null,
+                                readable ? source.url : null,
+                                readable ? source.mimeType : null,
+                                readable ? "APPROVED" : "UNVERIFIED",
+                                readable,
                                 false,
                                 now,
                                 now);
@@ -515,35 +516,14 @@ public final class GutendexRepository {
     public static final class PreviewData {
         public final GutendexBookDto book;
         public final EbookSource ebookSource;
-        public final boolean publicDomainInUsa;
         public final boolean alreadyImported;
-        public final PreviewBlockReason blockReason;
         public final boolean importable;
 
         PreviewData(GutendexBookDto book, boolean alreadyImported) {
             this.book = book;
             ebookSource = selectReadableSource(book);
-            publicDomainInUsa = Boolean.FALSE.equals(book.copyright);
             this.alreadyImported = alreadyImported;
-            if (alreadyImported) {
-                blockReason = PreviewBlockReason.ALREADY_IMPORTED;
-            } else if (ebookSource == null && hasEpub(book)) {
-                blockReason = PreviewBlockReason.UNSUPPORTED_FORMAT;
-            } else if (ebookSource == null) {
-                blockReason = PreviewBlockReason.MISSING_EBOOK;
-            } else if (!publicDomainInUsa) {
-                blockReason = PreviewBlockReason.RIGHTS_UNAVAILABLE;
-            } else {
-                blockReason = null;
-            }
-            importable = blockReason == null;
+            importable = !alreadyImported;
         }
-    }
-
-    public enum PreviewBlockReason {
-        ALREADY_IMPORTED,
-        MISSING_EBOOK,
-        UNSUPPORTED_FORMAT,
-        RIGHTS_UNAVAILABLE
     }
 }

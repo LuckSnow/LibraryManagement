@@ -339,21 +339,14 @@ public final class GutendexImportActivity extends AdminProtectedActivity
                 GutendexRepository.joinValues(book.summaries, "\n\n")));
         preview.bookSubjects.setText(valueOrUnavailable(
                 GutendexRepository.joinValues(book.subjects, "\n")));
-        if (source != null && data.publicDomainInUsa) {
+        if (source != null) {
             preview.ebookStatus.setText(getString(
                     R.string.gutendex_readable_format, source.format, source.mimeType));
-        } else if (source != null) {
-            preview.ebookStatus.setText(getString(
-                    R.string.gutendex_format_rights_unavailable,
-                    source.format, source.mimeType));
         } else if (GutendexRepository.hasEpub(book)) {
             preview.ebookStatus.setText(R.string.gutendex_epub_unsupported);
         } else {
             preview.ebookStatus.setText(R.string.gutendex_no_supported_ebook);
         }
-        preview.rightsConfirmation.setVisibility(data.importable ? View.VISIBLE : View.GONE);
-        preview.rightsConfirmation.setEnabled(data.importable);
-        preview.rightsConfirmation.setChecked(false);
         preview.importNotice.setText(importStateMessage(data));
         preview.bookCover.setContentDescription(getString(
                 R.string.book_cover_description, book.title));
@@ -372,9 +365,7 @@ public final class GutendexImportActivity extends AdminProtectedActivity
                 .create();
         dialog.setOnShowListener(ignored -> {
             View importButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
-            importButton.setEnabled(false);
-            preview.rightsConfirmation.setOnCheckedChangeListener((button, checked) ->
-                    importButton.setEnabled(data.importable && checked));
+            importButton.setEnabled(data.importable);
             importButton.setOnClickListener(view -> importBook(data, dialog));
         });
         dialog.show();
@@ -382,7 +373,7 @@ public final class GutendexImportActivity extends AdminProtectedActivity
 
     private void importBook(GutendexRepository.PreviewData data, AlertDialog dialog) {
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
-        application().gutendexRepository().importDraft(data, true, result -> {
+        application().gutendexRepository().importDraft(data, result -> {
             if (isFinishing() || isDestroyed()) return;
             if (!result.isSuccess()) {
                 dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
@@ -403,14 +394,9 @@ public final class GutendexImportActivity extends AdminProtectedActivity
     }
 
     private int importStateMessage(GutendexRepository.PreviewData data) {
-        if (data.blockReason == null) return R.string.gutendex_ready_to_confirm;
-        switch (data.blockReason) {
-            case ALREADY_IMPORTED: return R.string.gutendex_already_imported;
-            case MISSING_EBOOK: return R.string.gutendex_missing_ebook;
-            case UNSUPPORTED_FORMAT: return R.string.gutendex_unsupported_format_reason;
-            case RIGHTS_UNAVAILABLE:
-            default: return R.string.gutendex_copyright_blocked;
-        }
+        return data.alreadyImported
+                ? R.string.gutendex_already_imported
+                : R.string.gutendex_ready_to_import;
     }
 
     private void showInitialState() {
