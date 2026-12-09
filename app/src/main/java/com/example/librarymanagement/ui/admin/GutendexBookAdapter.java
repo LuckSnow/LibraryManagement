@@ -153,20 +153,15 @@ final class GutendexBookAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             Context context = binding.getRoot().getContext();
             EbookSource source = GutendexRepository.selectReadableSource(book);
             boolean imported = importedIds.contains(book.id);
-            boolean importable = source != null && Boolean.FALSE.equals(book.copyright);
             binding.bookTitle.setText(book.title);
             binding.bookAuthor.setText(GutendexRepository.joinAuthors(book.authors));
             binding.bookMetadata.setText(context.getString(
                     R.string.gutendex_result_metadata, book.id, book.downloadCount));
             if (imported) {
                 binding.ebookStatus.setText(R.string.gutendex_already_imported);
-            } else if (importable) {
-                binding.ebookStatus.setText(context.getString(
-                        R.string.gutendex_readable_format, source.format, source.mimeType));
             } else if (source != null) {
                 binding.ebookStatus.setText(context.getString(
-                        R.string.gutendex_format_rights_unavailable,
-                        source.format, source.mimeType));
+                        R.string.gutendex_readable_format, source.format, source.mimeType));
             } else if (GutendexRepository.hasEpub(book)) {
                 binding.ebookStatus.setText(R.string.gutendex_epub_unsupported);
             } else {
@@ -174,7 +169,7 @@ final class GutendexBookAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             }
             binding.importButton.setText(imported
                     ? R.string.gutendex_imported : R.string.import_book);
-            binding.importButton.setEnabled(!imported && importable);
+            binding.importButton.setEnabled(!imported);
             binding.importButton.setOnClickListener(view -> listener.onImport(book));
             binding.getRoot().setOnClickListener(view -> listener.onPreview(book));
             binding.bookCover.setContentDescription(context.getString(

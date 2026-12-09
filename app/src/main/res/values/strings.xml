@@ -334,7 +334,7 @@
     <string name="reader_theme_light">Nền sáng</string>
 
     <string name="import_from_gutendex">Nhập sách từ Gutendex</string>
-    <string name="gutendex_catalog_title">Sách EPUB đề xuất</string>
+    <string name="gutendex_catalog_title">Sách đề xuất</string>
     <string name="gutendex_search_results_title">Kết quả tìm kiếm</string>
     <string name="gutendex_imported">Đã nhập</string>
     <string name="loading_more_books">Đang tải thêm sách</string>
@@ -342,19 +342,19 @@
     <string name="gutendex_page">Trang %1$d · %2$d kết quả</string>
     <string name="gutendex_empty">Không tìm thấy sách phù hợp trên Gutendex</string>
     <string name="gutendex_preview_title">Thông tin sách Gutendex</string>
-    <string name="gutendex_import_success">Đã nhập sách dưới dạng bản nháp có nguồn đọc.</string>
+    <string name="gutendex_import_success">Đã nhập sách dưới dạng bản nháp.</string>
     <string name="gutendex_result_metadata">Gutenberg #%1$d · %2$d lượt tải</string>
     <string name="gutendex_id_value">Gutenberg ID: %1$d</string>
     <string name="download_count_label">Lượt tải từ Project Gutenberg</string>
     <string name="download_count_value">%1$d lượt tải</string>
     <string name="ebook_format_label">Nguồn ebook tương thích</string>
     <string name="gutendex_readable_format">Có EPUB để đọc trong BookNest · %1$s · %2$s</string>
-    <string name="gutendex_format_rights_unavailable">Có định dạng %1$s · %2$s nhưng chưa đủ điều kiện quyền sử dụng</string>
+    <string name="gutendex_format_rights_unavailable">Có định dạng %1$s · %2$s</string>
     <string name="gutendex_epub_unsupported">EPUB này không có URL HTTPS hợp lệ</string>
-    <string name="gutendex_no_supported_ebook">Sách chưa có phiên bản EPUB</string>
+    <string name="gutendex_no_supported_ebook">Chưa có EPUB tương thích; vẫn có thể nhập metadata</string>
     <string name="gutendex_rights_notice">Gutendex đánh dấu sách này thuộc phạm vi công cộng tại Hoa Kỳ. Hãy tự xác minh quyền sử dụng tại khu vực của bạn trước khi nhập.</string>
     <string name="gutendex_copyright_blocked">Không thể nhập: trạng thái bản quyền chưa phù hợp hoặc không có EPUB hợp lệ.</string>
-    <string name="gutendex_ready_to_confirm">Nguồn EPUB đã sẵn sàng. Hãy tích ô xác nhận quyền sử dụng bên dưới để bật nút Nhập sách.</string>
+    <string name="gutendex_ready_to_import">Sách sẽ được nhập dưới dạng bản nháp. EPUB tương thích sẽ được bật để đọc trong BookNest.</string>
     <string name="gutendex_already_imported">Không thể nhập: Gutenberg ID này đã có trong danh mục BookNest.</string>
     <string name="gutendex_missing_ebook">Không thể nhập: sách chưa có phiên bản EPUB.</string>
     <string name="gutendex_unsupported_format_reason">Không thể nhập: EPUB không có URL HTTPS hợp lệ.</string>
@@ -372,7 +372,7 @@
     <string name="error_gutendex_server">Máy chủ Gutendex đang tạm thời gặp sự cố. Vui lòng thử lại sau.</string>
     <string name="error_gutendex_parse">Không thể đọc dữ liệu trả về từ Gutendex. Vui lòng thử lại sau.</string>
     <string name="error_gutendex_response">Dữ liệu trả về từ Gutendex không hợp lệ.</string>
-    <string name="error_gutendex_book">Sách không có nguồn EPUB hợp lệ hoặc chưa được xác nhận quyền sử dụng.</string>
+    <string name="error_gutendex_book">Thông tin sách từ Gutendex không hợp lệ.</string>
     <string name="error_gutendex_duplicate">Sách có Gutenberg ID này đã tồn tại trong danh mục.</string>
     <string name="source_gutendex">Project Gutenberg qua Gutendex · #%1$d</string>
     <string name="status_action">Trạng thái</string>

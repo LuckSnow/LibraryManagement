@@ -115,12 +115,6 @@
             android:text="@string/gutendex_rights_notice"
             android:textAppearance="@style/TextAppearance.BookNest.Body" />
 
-        <com.google.android.material.checkbox.MaterialCheckBox
-            android:id="@+id/rights_confirmation"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_8"
-            android:minHeight="@dimen/minimum_touch_target"
-            android:text="@string/gutendex_rights_confirmation" />
+
     </LinearLayout>
 </ScrollView>
