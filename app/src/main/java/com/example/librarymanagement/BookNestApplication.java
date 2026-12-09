@@ -62,8 +62,8 @@ public final class BookNestApplication extends Application {
                 executors);
         OkHttpClient gutendexClient = new OkHttpClient.Builder()
                 .connectTimeout(15, TimeUnit.SECONDS)
-                .readTimeout(30, TimeUnit.SECONDS)
-                .callTimeout(45, TimeUnit.SECONDS)
+                .readTimeout(10, TimeUnit.SECONDS)
+                .callTimeout(20, TimeUnit.SECONDS)
                 .retryOnConnectionFailure(true)
                 .addInterceptor(new GutendexHttpInterceptor(
                         "BookNest-Android/" + BuildConfig.VERSION_NAME))

@@ -44,6 +44,7 @@ public final class GutendexImportActivity extends AdminProtectedActivity
     private GutendexBookAdapter adapter;
     private LinearLayoutManager layoutManager;
     private Runnable pendingSearch;
+    private GutendexRepository.SearchRequest activeSearchRequest;
     private String currentQuery = "";
     private int nextPage = -1;
     private int visibleRecommendationCount;
@@ -117,12 +118,14 @@ public final class GutendexImportActivity extends AdminProtectedActivity
     @Override
     protected void onDestroy() {
         if (pendingSearch != null) searchHandler.removeCallbacks(pendingSearch);
+        cancelActiveSearchRequest();
         super.onDestroy();
     }
 
     private void scheduleForQuery(String query) {
         if (query.equals(currentQuery)) return;
         if (pendingSearch != null) searchHandler.removeCallbacks(pendingSearch);
+        cancelActiveSearchRequest();
         requestGeneration++;
         requestInFlight = false;
         binding.swipeRefresh.setRefreshing(false);
@@ -144,8 +147,15 @@ public final class GutendexImportActivity extends AdminProtectedActivity
     }
 
     private void startSearchImmediately(String query) {
+        cancelActiveSearchRequest();
         requestGeneration++;
         startSearch(query, requestGeneration);
+    }
+
+    private void cancelActiveSearchRequest() {
+        if (activeSearchRequest == null) return;
+        activeSearchRequest.cancel();
+        activeSearchRequest = null;
     }
 
     private void startSearch(String query, long generation) {
@@ -156,8 +166,9 @@ public final class GutendexImportActivity extends AdminProtectedActivity
         binding.catalogTitle.setText(R.string.gutendex_search_results_title);
         adapter.replace(null, null);
         showInitialLoading(true);
-        application().gutendexRepository().search(query, 1, result -> {
+        activeSearchRequest = application().gutendexRepository().search(query, 1, result -> {
             if (isFinishing() || isDestroyed() || generation != requestGeneration) return;
+            activeSearchRequest = null;
             requestInFlight = false;
             showInitialLoading(false);
             if (!result.isSuccess()) {
@@ -178,19 +189,21 @@ public final class GutendexImportActivity extends AdminProtectedActivity
         long generation = requestGeneration;
         requestInFlight = true;
         adapter.showLoadingFooter();
-        application().gutendexRepository().search(currentQuery, requestedPage, result -> {
-            if (isFinishing() || isDestroyed() || generation != requestGeneration) return;
-            requestInFlight = false;
-            adapter.hideFooter();
-            if (!result.isSuccess()) {
-                adapter.showErrorFooter(GutendexErrorMessages.forError(result.error));
-                return;
-            }
-            GutendexRepository.SearchPage page = result.value;
-            adapter.append(page.books, page.importedIds);
-            nextPage = page.nextPageNumber;
-            hasNextPage = hasNext(page);
-        });
+        activeSearchRequest = application().gutendexRepository().search(
+                currentQuery, requestedPage, result -> {
+                    if (isFinishing() || isDestroyed() || generation != requestGeneration) return;
+                    activeSearchRequest = null;
+                    requestInFlight = false;
+                    adapter.hideFooter();
+                    if (!result.isSuccess()) {
+                        adapter.showErrorFooter(GutendexErrorMessages.forError(result.error));
+                        return;
+                    }
+                    GutendexRepository.SearchPage page = result.value;
+                    adapter.append(page.books, page.importedIds);
+                    nextPage = page.nextPageNumber;
+                    hasNextPage = hasNext(page);
+                });
     }
 
     private void loadCachedRecommendations() {
@@ -222,26 +235,28 @@ public final class GutendexImportActivity extends AdminProtectedActivity
         boolean hasCachedData = !recommendationPool.isEmpty();
         if (hasCachedData) binding.swipeRefresh.setRefreshing(true);
         else showInitialLoading(true);
-        application().gutendexRepository().refreshRecommendations(result -> {
-            if (isFinishing() || isDestroyed() || generation != requestGeneration) return;
-            requestInFlight = false;
-            binding.swipeRefresh.setRefreshing(false);
-            showInitialLoading(false);
-            if (!result.isSuccess()) {
-                if (hasCachedData) {
-                    showRecommendations();
-                    Snackbar.make(binding.getRoot(),
-                                    GutendexErrorMessages.forError(result.error),
-                                    Snackbar.LENGTH_LONG)
-                            .setAction(R.string.retry, view -> refreshRecommendations())
-                            .show();
-                } else {
-                    showError(result.error);
-                }
-                return;
-            }
-            applyRecommendations(result.value, true);
-        });
+        activeSearchRequest = application().gutendexRepository().refreshRecommendations(
+                result -> {
+                    if (isFinishing() || isDestroyed() || generation != requestGeneration) return;
+                    activeSearchRequest = null;
+                    requestInFlight = false;
+                    binding.swipeRefresh.setRefreshing(false);
+                    showInitialLoading(false);
+                    if (!result.isSuccess()) {
+                        if (hasCachedData) {
+                            showRecommendations();
+                            Snackbar.make(binding.getRoot(),
+                                            GutendexErrorMessages.forError(result.error),
+                                            Snackbar.LENGTH_LONG)
+                                    .setAction(R.string.retry, view -> refreshRecommendations())
+                                    .show();
+                        } else {
+                            showError(result.error);
+                        }
+                        return;
+                    }
+                    applyRecommendations(result.value, true);
+                });
     }
 
     private void applyRecommendations(GutendexRepository.RecommendationSet data,

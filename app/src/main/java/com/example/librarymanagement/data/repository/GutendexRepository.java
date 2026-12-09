@@ -27,6 +27,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 import com.google.gson.JsonParseException;
 import com.google.gson.stream.MalformedJsonException;
@@ -34,6 +36,7 @@ import com.google.gson.stream.MalformedJsonException;
 import javax.net.ssl.SSLException;
 
 import okhttp3.ResponseBody;
+import retrofit2.Call;
 import retrofit2.Response;
 
 import static com.example.librarymanagement.data.remote.GutendexHttpInterceptor.LOG_TAG;
@@ -76,9 +79,9 @@ public final class GutendexRepository {
         }), callback);
     }
 
-    public void refreshRecommendations(
+    public SearchRequest refreshRecommendations(
             ResultCallback<RecommendationSet, GutendexError> callback) {
-        search("", 1, result -> {
+        return search("", 1, result -> {
             if (!result.isSuccess()) {
                 callback.onResult(Result.failure(result.error));
                 return;
@@ -102,24 +105,30 @@ public final class GutendexRepository {
         });
     }
 
-    public void search(String query, int page,
-                       ResultCallback<SearchPage, GutendexError> callback) {
+    public SearchRequest search(String query, int page,
+                                ResultCallback<SearchPage, GutendexError> callback) {
+        SearchRequest request = new SearchRequest();
         String normalizedQuery = normalize(query);
         requireAdmin(() -> {
+            if (request.isCancelled()) return;
             if (normalizedQuery.length() > MAX_QUERY_LENGTH) {
                 callback.onResult(Result.failure(GutendexError.INVALID_QUERY));
                 return;
             }
             int requestedPage = Math.max(1, page);
             executors.networkIo().execute(() -> {
+                if (request.isCancelled()) return;
+                boolean idQuery = normalizedQuery.matches("[0-9]+");
+                Call<GutendexSearchResponse> call = api.searchBooks(
+                        idQuery || normalizedQuery.isEmpty() ? null : normalizedQuery,
+                        idQuery ? normalizedQuery : null,
+                        null,
+                        requestedPage);
+                if (!request.attach(call)) return;
+
                 Result<SearchPage, GutendexError> result;
                 try {
-                    boolean idQuery = normalizedQuery.matches("[0-9]+");
-                    Response<GutendexSearchResponse> response = api.searchBooks(
-                            idQuery || normalizedQuery.isEmpty() ? null : normalizedQuery,
-                            idQuery ? normalizedQuery : null,
-                            null,
-                            requestedPage).execute();
+                    Response<GutendexSearchResponse> response = call.execute();
                     if (!response.isSuccessful()) {
                         GutendexError httpError = classifyHttpError(response.code());
                         closeErrorBody(response.errorBody());
@@ -148,16 +157,25 @@ public final class GutendexRepository {
                     logFailure("search", malformedJson, GutendexError.PARSE_ERROR);
                     result = Result.failure(GutendexError.PARSE_ERROR);
                 } catch (IOException networkFailure) {
+                    if (request.isCancelled()) return;
                     GutendexError error = classifyNetworkFailure(networkFailure);
                     logFailure("search", networkFailure, error);
                     result = Result.failure(error);
                 } catch (RuntimeException malformedResponse) {
                     logFailure("search", malformedResponse, GutendexError.INVALID_RESPONSE);
                     result = Result.failure(GutendexError.INVALID_RESPONSE);
+                } finally {
+                    request.clear(call);
                 }
-                deliver(result, callback);
+                if (!request.isCancelled()) deliver(result, callback);
             });
-        }, callback);
+        }, new ResultCallback<SearchPage, GutendexError>() {
+            @Override
+            public void onResult(Result<SearchPage, GutendexError> result) {
+                if (!request.isCancelled()) callback.onResult(result);
+            }
+        });
+        return request;
     }
 
     public void getPreview(GutendexBookDto source,
@@ -445,6 +463,37 @@ public final class GutendexRepository {
                                    GutendexError error) {
         Log.w(LOG_TAG, operation + " classified=" + error
                 + " exception=" + failure.getClass().getSimpleName());
+    }
+
+    public static final class SearchRequest {
+        private final AtomicBoolean cancelled = new AtomicBoolean();
+        private final AtomicReference<Call<?>> activeCall = new AtomicReference<>();
+
+        public void cancel() {
+            cancelled.set(true);
+            Call<?> call = activeCall.getAndSet(null);
+            if (call != null) call.cancel();
+        }
+
+        public boolean isCancelled() {
+            return cancelled.get();
+        }
+
+        private boolean attach(Call<?> call) {
+            if (cancelled.get() || !activeCall.compareAndSet(null, call)) {
+                call.cancel();
+                return false;
+            }
+            if (cancelled.get() && activeCall.compareAndSet(call, null)) {
+                call.cancel();
+                return false;
+            }
+            return true;
+        }
+
+        private void clear(Call<?> call) {
+            activeCall.compareAndSet(call, null);
+        }
     }
 
     public enum GutendexError {
