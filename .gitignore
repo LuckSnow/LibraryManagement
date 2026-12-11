@@ -26,6 +26,12 @@ Thumbs.db
 # Local temporary folders
 .android-work/
 .compile-check*/
+.sharrowkin/
+.vs/
+
+# Host Java compiler output and Office lock files
+*.class
+~$*.docx
 
 # Secrets
 .env
