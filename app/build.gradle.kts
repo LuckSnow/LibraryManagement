@@ -30,6 +30,13 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    sourceSets {
+        getByName("debug") {
+            // Keep one generated catalog asset while packaging it only in Debug APKs.
+            assets.directories.add("src/androidTest/assets")
+        }
+    }
+
     buildTypes {
         debug {
             buildConfigField(
@@ -50,10 +57,10 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-    buildFeatures {
-        viewBinding = true
-        buildConfig = true
-    }
+        buildFeatures {
+            viewBinding = true
+            buildConfig = true
+        }
 }
 
 dependencies {

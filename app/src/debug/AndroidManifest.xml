@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- This component is merged into Debug only. It is intentionally absent from Release. -->
+        <receiver
+            android:name=".debug.DemoCatalogSeedReceiver"
+            android:exported="true" />
+    </application>
+
+</manifest>

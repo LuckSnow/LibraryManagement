@@ -6,7 +6,7 @@ import java.util.Locale;
 import java.util.Random;
 
 /**
- * Generates deterministic development-only catalog data for the BookNest instrumentation seeder.
+ * Generates deterministic development-only catalog data for the BookNest Debug seeder.
  *
  * <p>The generated mock records are metadata-only. The small curated list contains public-domain
  * EPUB sources that must still be reviewed for the jurisdiction where the demonstration occurs.
