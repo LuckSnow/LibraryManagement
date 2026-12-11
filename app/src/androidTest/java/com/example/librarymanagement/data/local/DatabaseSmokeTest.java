@@ -13,11 +13,16 @@ import android.database.sqlite.SQLiteDatabase;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
+import com.example.librarymanagement.debug.DemoCatalogSeeder;
+
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
@@ -124,6 +129,54 @@ public class DatabaseSmokeTest {
 
         helper = new DatabaseHelper(context, TEST_DATABASE);
         assertEquals(1, count(helper.getReadableDatabase(), "books"));
+    }
+
+    @Test
+    public void debugSeederIsIdempotentAndKeepsExistingUserData() throws Exception {
+        long userId = insertUser(helper.getWritableDatabase(), "preserved@example.com");
+        DemoCatalogSeeder seeder = new DemoCatalogSeeder(helper);
+
+        DemoCatalogSeeder.SeedResult first;
+        try (InputStream input = context.getAssets().open(DemoCatalogSeeder.ASSET_NAME)) {
+            first = seeder.seed(input);
+        }
+        assertTrue(first.inserted > 0);
+
+        DemoCatalogSeeder.SeedResult second;
+        try (InputStream input = context.getAssets().open(DemoCatalogSeeder.ASSET_NAME)) {
+            second = seeder.seed(input);
+        }
+        assertEquals(0, second.inserted);
+        assertEquals(first.total(), second.existing);
+        assertEquals(first.total(), count(helper.getReadableDatabase(), "books"));
+        try (Cursor cursor = helper.getReadableDatabase().query("users", new String[]{"id"},
+                "id = ?", new String[]{String.valueOf(userId)}, null, null, null)) {
+            assertTrue(cursor.moveToFirst());
+        }
+    }
+
+    @Test
+    public void debugSeederRollsBackAllWritesWhenCatalogIsInvalid() throws Exception {
+        String catalog = "{\"version\":1,\"books\":["
+                + "{\"title\":\"First demo\",\"author\":\"Author\",\"description\":\"\","
+                + "\"language\":\"en\",\"category\":\"Test\",\"downloadCount\":0,"
+                + "\"published\":true,\"hasEbook\":false,\"hasPhysical\":false,"
+                + "\"readable\":false},"
+                + "{\"title\":\"Invalid demo\",\"author\":\"Author\",\"description\":\"\","
+                + "\"language\":\"en\",\"category\":\"Test\",\"downloadCount\":0,"
+                + "\"published\":true,\"hasEbook\":true,\"hasPhysical\":false,"
+                + "\"readable\":true,\"readFormat\":\"TXT\","
+                + "\"readUrl\":\"https://example.com/invalid.txt\",\"rightsStatus\":\"APPROVED\"}]}";
+
+        try {
+            new DemoCatalogSeeder(helper).seed(new ByteArrayInputStream(
+                    catalog.getBytes(StandardCharsets.UTF_8)));
+            fail("Expected invalid readable demo record to abort the transaction");
+        } catch (Exception expected) {
+            // The catalog is invalid; the seed transaction must leave no partial rows.
+        }
+        assertEquals(0, count(helper.getReadableDatabase(), "books"));
+        assertEquals(0, count(helper.getReadableDatabase(), "categories"));
     }
 
     private static long insertUser(SQLiteDatabase db, String email) {
