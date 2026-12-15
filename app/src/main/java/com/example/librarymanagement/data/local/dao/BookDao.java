@@ -32,26 +32,38 @@ public final class BookDao {
 
     public long saveWithCategories(Book book, List<Long> categoryIds) {
         SQLiteDatabase db = databaseHelper.getWritableDatabase();
+
+        // Bắt đầu transaction lưu sách và liên kết thể loại.
         db.beginTransaction();
         try {
             long bookId;
             if (book.id == 0L) {
+                // Thêm sách mới khi chưa có mã sách.
                 ContentValues values = valuesFor(book);
                 values.put("is_published", book.published ? 1 : 0);
                 bookId = db.insertOrThrow("books", null, values);
             } else {
-                int updated = db.update("books", valuesFor(book), "id = ?",
+                // Cập nhật sách hiện có theo mã sách.
+                int updated = db.update(
+                        "books", valuesFor(book), "id = ?",
                         new String[]{String.valueOf(book.id)});
+
                 if (updated != 1) return -1L;
                 bookId = book.id;
             }
+
+            // Cập nhật các thể loại được chọn cho sách.
             replaceCategories(db, bookId, categoryIds);
+
+            // Chỉ xác nhận khi tất cả thao tác đã thành công.
             db.setTransactionSuccessful();
             return bookId;
         } finally {
+            // Hoàn tất transaction; tự rollback nếu chưa đánh dấu thành công.
             db.endTransaction();
         }
     }
+
 
     public boolean updateBook(Book book) {
         ContentValues values = valuesFor(book);
@@ -103,6 +115,7 @@ public final class BookDao {
     }
 
     public List<Book> listPublishedBooks() {
+        //chỉ lấy sách đã xuất bản , sắp xếp theo lần cập nhật gần nhất
         return query("is_published = 1", null, "updated_at DESC");
     }
 
@@ -151,16 +164,17 @@ public final class BookDao {
     }
 
     public List<Book> searchPublishedBooks(String query, Long categoryId) {
+        // sử lý kí tự đặc biệt để tìm cho đúng nội dung 
         String escaped = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
         String pattern = "%" + escaped + "%";
-        if (categoryId == null) {
-            return rawQuery(
+        if (categoryId == null) {// tìm theo tên sách hoặc tác giả trg bộ sách đã xuất bản
+            return rawQuery( 
                     "SELECT * FROM books WHERE is_published = 1 " +
                             "AND (title COLLATE NOCASE LIKE ? ESCAPE '\\' " +
                             "OR author COLLATE NOCASE LIKE ? ESCAPE '\\') " +
                             "ORDER BY updated_at DESC",
                     new String[]{pattern, pattern});
-        }
+        }// kết hợp tìm từ khóa và điều kiện thể loại
         return rawQuery(
                 "SELECT DISTINCT b.* FROM books b " +
                         "JOIN book_categories bc ON bc.book_id = b.id " +

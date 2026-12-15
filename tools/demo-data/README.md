@@ -4,7 +4,11 @@ This directory contains host tooling only. The generated asset is packaged in De
 it does not add an Android screen, menu item, runtime dependency, or production data-loading path.
 
 ## Generate the test asset
-
+Set PATH:
+```
+$env:Path += ";H:\DevTools\AndroidStd_SDK\platform-tools"
+adb devices
+```
 Run these commands from the repository root with a JDK available on the host:
 
 ```powershell

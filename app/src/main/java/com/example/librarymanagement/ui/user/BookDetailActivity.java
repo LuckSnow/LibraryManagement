@@ -41,8 +41,11 @@ public final class BookDetailActivity extends UserProtectedActivity {
         configureResponsiveCover();
         bookId = getIntent().getLongExtra(EXTRA_BOOK_ID, 0L);
         binding.backButton.setOnClickListener(view -> finish());
-        binding.favoriteButton.setOnClickListener(view -> toggleFavorite());
+
+        binding.favoriteButton.setOnClickListener(view -> toggleFavorite());//thêm hoặc bỏ sách khỏi yêu thích
+        // thêm hoặc gỡ sách 
         binding.libraryButton.setOnClickListener(view -> toggleLibrary());
+        //mở trình đọc sách 
         binding.readButton.setOnClickListener(view ->
                 startActivity(ReaderActivity.createIntent(this, bookId)));
         binding.retryButton.setOnClickListener(view -> loadBook());
@@ -164,7 +167,7 @@ public final class BookDetailActivity extends UserProtectedActivity {
         });
     }
 
-    private void updateLibraryButtons() {
+    private void updateLibraryButtons() {// cập nhập nhãn theo trạng thái sách theo thư viện 
         binding.libraryButton.setText(inLibrary
                 ? R.string.remove_from_library : R.string.add_to_library);
         binding.readButton.setEnabled(readerEligible && inLibrary);

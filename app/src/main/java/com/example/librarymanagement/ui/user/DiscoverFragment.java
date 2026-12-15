@@ -66,7 +66,7 @@ public final class DiscoverFragment extends Fragment implements BookGridAdapter.
         binding.categoryList.setAdapter(categoryAdapter);
         binding.retryButton.setOnClickListener(view -> search());
         View.OnClickListener openSearch = view -> ((UserHomeActivity) requireActivity())
-                .openSearch(text(binding.searchInput));
+                .openSearch(text(binding.searchInput));// mở màn hình tìm kiếm với từ khóa hiện có
         binding.searchLayout.setOnClickListener(openSearch);
         binding.searchInput.setOnClickListener(openSearch);
         search();

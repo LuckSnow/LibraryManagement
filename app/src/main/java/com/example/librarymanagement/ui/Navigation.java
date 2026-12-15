@@ -33,20 +33,28 @@ public final class Navigation {
     }
 
     public static void routeAuthenticated(Activity activity, User user) {
+    // Ưu tiên đổi mật khẩu nếu tài khoản được yêu cầu.
         if (user.mustChangePassword) {
-            openChangePassword(activity);
+        openChangePassword(activity);
+
+    // Chuyển tài khoản Admin đến màn hình quản trị.
         } else if (AuthRepository.ROLE_ADMIN.equals(user.role)) {
-            openCleared(activity, AdminHomeActivity.class);
+        openCleared(activity, AdminHomeActivity.class);
+
+    // Chuyển tài khoản User đến màn hình người dùng.
         } else if (AuthRepository.ROLE_USER.equals(user.role)) {
-            openCleared(activity, UserHomeActivity.class);
+        openCleared(activity, UserHomeActivity.class);
+
+    // Trở về đăng nhập nếu vai trò không hợp lệ.
         } else {
-            openLogin(activity);
+        openLogin(activity);
         }
     }
 
     private static void openCleared(Activity activity, Class<? extends Activity> destination) {
         Intent intent = new Intent(activity, destination);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);// Xóa lịch sử màn hình để nút quay lại không mở phiên trước
         activity.startActivity(intent);
         activity.finish();
     }

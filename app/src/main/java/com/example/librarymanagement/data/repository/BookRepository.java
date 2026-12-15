@@ -71,10 +71,10 @@ public final class BookRepository {
 
     public void saveManualBook(BookInput input, ResultCallback<Book, CatalogError> callback) {
         executeAdmin(() -> {
-            BookInput normalized = normalize(input);
-            CatalogError validation = validateBook(normalized);
+            BookInput normalized = normalize(input);// chuẩn hóa dữ liệu từ biểu mẫu
+            CatalogError validation = validateBook(normalized);// kiểm tra tính hợp lệ của thông tin sách
             if (validation != null) return Result.failure(validation);
-            if (books.hasDuplicateManualBook(
+            if (books.hasDuplicateManualBook( // kiểm tra trùng tên etc
                     normalized.title, normalized.author, normalized.id)) {
                 return Result.failure(CatalogError.DUPLICATE_BOOK);
             }

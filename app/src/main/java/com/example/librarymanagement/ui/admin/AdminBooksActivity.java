@@ -58,31 +58,40 @@ public final class AdminBooksActivity extends AdminProtectedActivity
         });
     }
 
+    // Mở màn hình thêm hoặc chỉnh sửa theo mã sách.
     private void openEditor(long bookId) {
-        Intent intent = new Intent(this, BookEditorActivity.class);
-        intent.putExtra(EXTRA_BOOK_ID, bookId);
-        startActivity(intent);
+    Intent intent = new Intent(this, BookEditorActivity.class);
+    intent.putExtra(EXTRA_BOOK_ID, bookId);
+    startActivity(intent);
     }
 
     @Override
     public void onEdit(Book book) {
+        // Truyền mã sách được chọn để chỉnh sửa.
         openEditor(book.id);
     }
+
 
     @Override
     public void onTogglePublished(Book book) {
         setLoading(true);
-        application().bookRepository().setPublished(book.id, !book.published, result -> {
-            if (isFinishing() || isDestroyed()) return;
-            setLoading(false);
-            if (!result.isSuccess()) showError(result.error);
-            else loadBooks();
-        });
+
+        // Đảo trạng thái xuất bản hiện tại của sách.
+        application().bookRepository().setPublished(
+                book.id, !book.published, result -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    setLoading(false);
+
+                    // Hiển thị lỗi hoặc cập nhật lại danh sách.
+                    if (!result.isSuccess()) showError(result.error);
+                    else loadBooks();
+                });
     }
+
 
     @Override
     public void onDelete(Book book) {
-        new MaterialAlertDialogBuilder(this)
+        new MaterialAlertDialogBuilder(this) // Xác nhận xem là có thật sự muốn xóa sách không
                 .setTitle(R.string.delete_book_title)
                 .setMessage(getString(R.string.delete_book_message, book.title))
                 .setNegativeButton(R.string.cancel, null)
@@ -92,11 +101,11 @@ public final class AdminBooksActivity extends AdminProtectedActivity
 
     private void deleteBook(long bookId) {
         setLoading(true);
-        application().bookRepository().deleteBook(bookId, result -> {
+        application().bookRepository().deleteBook(bookId, result -> {// gọi đến tần nghiệp vụ để kiểm tra điều kiện xóa sách
             if (isFinishing() || isDestroyed()) return;
             setLoading(false);
             if (!result.isSuccess()) showError(result.error);
-            else {
+            else {// thông báo thành công và tải lại danh sách
                 Toast.makeText(this, R.string.book_deleted, Toast.LENGTH_SHORT).show();
                 loadBooks();
             }

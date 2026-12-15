@@ -99,6 +99,7 @@ final class AdminBookAdapter extends RecyclerView.Adapter<AdminBookAdapter.BookV
         private void showActions(View anchor, Book book) {
             PopupMenu menu = new PopupMenu(anchor.getContext(), anchor);
             menu.inflate(R.menu.menu_admin_book_actions);
+            // Sách đã xuất bản hiển thị thao tác ẩn và ngược lại.
             menu.getMenu().findItem(R.id.action_toggle_published).setTitle(book.published
                     ? R.string.unpublish_book : R.string.publish_book);
             menu.setOnMenuItemClickListener(item -> {

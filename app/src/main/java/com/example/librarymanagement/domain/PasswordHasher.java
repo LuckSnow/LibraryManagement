@@ -27,13 +27,20 @@ public final class PasswordHasher {
     }
 
     public PasswordData hash(char[] password) throws GeneralSecurityException {
-        byte[] salt = new byte[SALT_BYTES];
-        secureRandom.nextBytes(salt);
-        byte[] hash = derive(password, salt, DEFAULT_ITERATIONS);
-        return new PasswordData(
-                Base64.getEncoder().encodeToString(hash),
-                Base64.getEncoder().encodeToString(salt),
-                DEFAULT_ITERATIONS);
+    // Khởi tạo mảng byte để lưu salt
+    byte[] salt = new byte[SALT_BYTES];
+
+    // Sinh salt ngẫu nhiên bằng SecureRandom
+    secureRandom.nextBytes(salt);
+
+    // Băm mật khẩu kết hợp với salt và số vòng lặp mặc định
+    byte[] hash = derive(password, salt, DEFAULT_ITERATIONS);
+
+    // Đóng gói thông tin mật khẩu để lưu vào cơ sở dữ liệu
+    return new PasswordData(
+            Base64.getEncoder().encodeToString(hash), // Giá trị băm
+            Base64.getEncoder().encodeToString(salt), // Salt
+            DEFAULT_ITERATIONS);                     // Số vòng lặp
     }
 
     public boolean verify(char[] password, User user) throws GeneralSecurityException {

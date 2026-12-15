@@ -232,12 +232,12 @@ public final class GutendexRepository {
             executors.diskIo().execute(() -> {
                 Result<Book, GutendexError> result;
                 try {
-                    if (books.findByGutendexId(preview.book.id) != null) {
+                    if (books.findByGutendexId(preview.book.id) != null) { // Ngăn nhập lại sách có cùng mã Gutendex.
                         result = Result.failure(GutendexError.DUPLICATE_BOOK);
                     } else {
                         long now = System.currentTimeMillis();
                         EbookSource source = preview.ebookSource;
-                        boolean readable = source != null;
+                        boolean readable = source != null;     // Mã hiện tại bật khả năng đọc khi tìm được nguồn EPUB phù hợp.
                         Book draft = new Book(
                                 0L,
                                 preview.book.id,
@@ -254,9 +254,9 @@ public final class GutendexRepository {
                                 readable ? source.format : null,
                                 readable ? source.url : null,
                                 readable ? source.mimeType : null,
-                                readable ? "APPROVED" : "UNVERIFIED",
+                                readable ? "APPROVED" : "UNVERIFIED",            // Gán trạng thái theo sự tồn tại của nguồn EPUB.
                                 readable,
-                                false,
+                                false, // sách mới thì sẽ nhập vô chứ chưa xuất bản
                                 now,
                                 now);
                         long bookId = books.insertGutendexDraft(draft);
@@ -274,7 +274,7 @@ public final class GutendexRepository {
 
     public static EbookSource selectReadableSource(GutendexBookDto book) {
         if (book == null || book.formats == null) return null;
-        for (Map.Entry<String, String> entry : book.formats.entrySet()) {
+        for (Map.Entry<String, String> entry : book.formats.entrySet()) {        // Chỉ chọn MIME EPUB và URL HTTPS thuộc miền Gutenberg hợp lệ.
             if (normalizedMime(entry.getKey()).equals("application/epub+zip")
                     && isTrustedGutenbergUrl(entry.getValue())) {
                 return new EbookSource(ReaderEligibility.FORMAT_EPUB,

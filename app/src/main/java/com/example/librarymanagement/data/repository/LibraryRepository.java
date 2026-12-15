@@ -126,57 +126,85 @@ public final class LibraryRepository {
     }
 
     public void getBookDetails(long bookId,
-                               ResultCallback<BookDetailsData, LibraryError> callback) {
+                              ResultCallback<BookDetailsData, LibraryError> callback) {
         executeUser(user -> {
+            // Chỉ cho phép xem chi tiết sách đã xuất bản.
             Book book = books.findPublishedById(bookId);
-            if (book == null) return Result.failure(LibraryError.BOOK_NOT_FOUND);
+            if (book == null) {
+                return Result.failure(LibraryError.BOOK_NOT_FOUND);
+            }
+
+            // Lấy thông tin thư viện riêng của người dùng hiện tại.
             LibraryBook entry = library.findEntry(user.id, bookId);
+
+            // Trả về thông tin sách và các trạng thái cá nhân hóa.
             return Result.success(new BookDetailsData(
-                    book, bookCategories.listCategories(bookId),
-                    favorites.exists(user.id, bookId), entry != null,
+                    book,
+                    bookCategories.listCategories(bookId),
+                    favorites.exists(user.id, bookId),
+                    entry != null,
                     entry == null ? null : entry.readingStatus,
-                    entry == null ? null : entry.progress, ReaderEligibility.check(book)));
+                    entry == null ? null : entry.progress,
+                    ReaderEligibility.check(book)));
         }, callback);
     }
+
 
     public void toggleFavorite(long bookId,
                                ResultCallback<Boolean, LibraryError> callback) {
         executeUser(user -> {
+            // Chỉ cho phép thao tác với sách đã xuất bản.
             if (books.findPublishedById(bookId) == null) {
                 return Result.failure(LibraryError.BOOK_NOT_FOUND);
             }
+
+            // Nếu đã yêu thích, xóa liên kết của người dùng với sách.
             if (favorites.exists(user.id, bookId)) {
                 favorites.remove(user.id, bookId);
                 return Result.success(false);
             }
+
             try {
+                // Thêm liên kết yêu thích cho tài khoản hiện tại.
                 favorites.add(user.id, bookId, System.currentTimeMillis());
             } catch (SQLiteConstraintException duplicate) {
+                // Chấp nhận nếu liên kết đã tồn tại; báo lỗi nếu nguyên nhân khác.
                 if (!favorites.exists(user.id, bookId)) throw duplicate;
             }
+
+            // Trả về trạng thái đã yêu thích.
             return Result.success(true);
         }, callback);
     }
 
+
     public void toggleLibrary(long bookId,
                               ResultCallback<Boolean, LibraryError> callback) {
         executeUser(user -> {
+            // Chỉ thao tác với sách đã xuất bản.
             if (books.findPublishedById(bookId) == null) {
                 return Result.failure(LibraryError.BOOK_NOT_FOUND);
             }
+
+            // Nếu sách đã có trong thư viện, gỡ khỏi tài khoản hiện tại.
             if (library.exists(user.id, bookId)) {
                 library.remove(user.id, bookId);
                 return Result.success(false);
             }
+
             try {
+                // Thêm sách với trạng thái mặc định là Muốn đọc.
                 library.add(user.id, bookId, STATUS_WANT_TO_READ,
                         System.currentTimeMillis());
             } catch (SQLiteConstraintException duplicate) {
+                // Chấp nhận nếu liên kết đã tồn tại; báo lỗi nếu nguyên nhân khác.
                 if (!library.exists(user.id, bookId)) throw duplicate;
             }
+
             return Result.success(true);
         }, callback);
     }
+
 
     public void listLibrary(ResultCallback<LibraryData, LibraryError> callback) {
         executeUser(user -> {

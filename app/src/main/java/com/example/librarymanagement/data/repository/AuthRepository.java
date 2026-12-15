@@ -44,7 +44,7 @@ public final class AuthRepository {
                 AuthError validation = validateAccount(normalizedName, normalizedEmail, passwordCopy);
                 if (validation != null) return Result.failure(validation);
                 if (userDao.findByEmail(normalizedEmail) != null) {
-                    return Result.failure(AuthError.EMAIL_EXISTS);
+                    return Result.failure(AuthError.EMAIL_EXISTS);// kiểm tra xem email đã có trùng chưa
                 }
                 PasswordHasher.PasswordData passwordData = passwordHasher.hash(passwordCopy);
                 User user = new User(0, normalizedEmail, normalizedName,

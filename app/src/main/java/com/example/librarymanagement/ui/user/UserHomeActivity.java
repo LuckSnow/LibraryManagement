@@ -28,15 +28,16 @@ public final class UserHomeActivity extends UserProtectedActivity {
         UiUtils.applySystemBarsWithBottomInset(
                 this, binding.getRoot(), binding.navigationBarInset);
 
-        binding.bottomNavigation.setOnItemSelectedListener(item -> {
+        binding.bottomNavigation.setOnItemSelectedListener(item -> {// ghi nhận tab mà người dùng vừa chọn 
             currentTab = item.getItemId();
             if (currentTab == R.id.nav_home) {
+                // hiển thị trang chủ 
                 showFragment(new UserHomeFragment());
-            } else if (currentTab == R.id.nav_discover) {
+            } else if (currentTab == R.id.nav_discover) {// khám phá
                 showFragment(DiscoverFragment.newInstance(pendingQuery, pendingCategoryId));
                 pendingQuery = null;
                 pendingCategoryId = null;
-            } else if (currentTab == R.id.nav_favorites) {
+            } else if (currentTab == R.id.nav_favorites) {// trang yêu thsich
                 showFragment(new FavoritesFragment());
             } else if (currentTab == R.id.nav_settings) {
                 showFragment(new UserSettingsFragment());
@@ -101,7 +102,7 @@ public final class UserHomeActivity extends UserProtectedActivity {
         startActivity(intent);
     }
 
-    public void openMyLibrary() {
+    public void openMyLibrary() {// mở thư viện cá nhân mà không tạo thêm tab điều hướng
         startActivity(new Intent(this, MyLibraryActivity.class));
     }
 
@@ -109,7 +110,7 @@ public final class UserHomeActivity extends UserProtectedActivity {
         startActivity(SearchActivity.createIntent(this, query));
     }
 
-    private void showFragment(Fragment fragment) {
+    private void showFragment(Fragment fragment) { // Thay fragment trong vùng nội dung của màn hình chính
         getSupportFragmentManager().beginTransaction()
                 .replace(R.id.user_content, fragment)
                 .commit();

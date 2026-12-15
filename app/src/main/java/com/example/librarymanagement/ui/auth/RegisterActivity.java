@@ -50,7 +50,7 @@ public final class RegisterActivity extends AppCompatActivity {
         String email = UiUtils.text(binding.emailInput);
         char[] password = UiUtils.password(binding.passwordInput);
         char[] confirmation = UiUtils.password(binding.confirmInput);
-        if (!Arrays.equals(password, confirmation)) {
+        if (!Arrays.equals(password, confirmation)) {// lấy dữ liệu từ biểu mẫu và kiểm tra mật khẩu xác nhận
             Arrays.fill(password, '\0');
             Arrays.fill(confirmation, '\0');
             binding.confirmLayout.setError(getString(R.string.error_password_mismatch));
