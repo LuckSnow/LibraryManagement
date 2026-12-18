@@ -11,7 +11,8 @@ import com.example.librarymanagement.data.local.model.User;
 import com.example.librarymanagement.databinding.ActivityUserHomeBinding;
 import com.example.librarymanagement.ui.UiUtils;
 
-public final class UserHomeActivity extends UserProtectedActivity {
+public final class UserHomeActivity extends UserProtectedActivity {// UserHomeActivity kế thừa từ class userProtected
+    //
     private static final String STATE_SELECTED_TAB = "selected_tab";
 
     private ActivityUserHomeBinding binding;
